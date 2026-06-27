@@ -1,0 +1,357 @@
+﻿@model BookingService.Models.ViewModels.AdminDashboardViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- ================= HEADER ================= -->
+    <div class="dashboard-header">
+
+        <div>
+            <h2 class="dashboard-title">Dashboard</h2>
+            <p class="dashboard-subtitle">
+                Monitor users, bookings, revenue and platform activities
+            </p>
+        </div>
+
+        
+        <div class="dashboard-date">
+            <i class="bi bi-calendar-event me-2"></i>
+            @DateTime.Now.ToString("dddd, dd MMM yyyy")
+        </div>
+
+    </div>
+
+    <!-- ================= TOP CARDS ================= -->
+    <div class="row g-4 mt-2">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon green"><i class="fa-solid fa-users"></i></div>
+                <div>
+                    <h6>Total Users</h6>
+                    <h2>@Model.TotalUsers</h2>
+                    <p>Active platform users</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon blue"><i class="fa-solid fa-user-tie"></i></div>
+                <div>
+                    <h6>Providers</h6>
+                    <h2>@Model.TotalProviders</h2>
+                    <p>Registered providers</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon orange"><i class="fa-solid fa-calendar-check"></i></div>
+                <div>
+                    <h6>Bookings</h6>
+                    <h2>@Model.TotalBookings</h2>
+                    <p>Completed & pending bookings</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="dashboard-card">
+                <div class="card-icon pink"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <div>
+                    <h6>Revenue</h6>
+                    <h2>₹@Model.TotalRevenue</h2>
+                    <p>Overall earnings</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= MAIN SECTION ================= -->
+    <div class="row g-4 mt-3">
+
+        <!-- LEFT TABLE -->
+        <div class="col-lg-8">
+
+            <div class="table-card">
+
+                <div class="table-header">
+                    <div>
+                        <h5 class="mb-0 fw-bold">Recent Bookings</h5>
+                        <small class="text-muted">Latest booking activities</small>
+                    </div>
+
+                    <span class="badge bg-primary px-3 py-2">Live Updates</span>
+                </div>
+
+                <!-- SCROLL AREA -->
+                <div class="table-scroll-wrapper">
+                    <div class="table-scroll">
+
+                        <table class="table align-middle table-hover mb-0">
+
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Service</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (Model.RecentBookings != null && Model.RecentBookings.Any())
+                                {
+                                    foreach (var item in Model.RecentBookings)
+                                    {
+                                        <tr>
+                                            <td>@item.UserName</td>
+                                            <td>@item.ServiceName</td>
+                                            <td>
+                                                @{ var s = (item.BookingStatus ?? "").Replace(" ", ""); }
+
+                                                @if (s == "Completed" || s == "Paid")
+                                                {
+                                                    <span class="badge bg-success">Completed</span>
+                                                }
+                                                else if (s == "Pending")
+                                                {
+                                                    <span class="badge bg-warning text-dark">Pending</span>
+                                                }
+                                                else if (s == "Accepted")
+                                                {
+                                                    <span class="badge bg-primary">Accepted</span>
+                                                }
+                                                else if (s == "InProgress")
+                                                {
+                                                    <span class="badge bg-info">In Progress</span>
+                                                }
+                                                else if (s == "WaitingForCustomerConfirmation")
+                                                {
+                                                    <span class="badge bg-secondary">Waiting Confirmation</span>
+                                                }
+                                                else if (s == "Rejected")
+                                                {
+                                                    <span class="badge bg-warning text-dark">Rejected</span>
+                                                }
+                                                else if (s == "Dispute")
+                                                {
+                                                    <span class="badge bg-danger">Dispute</span>
+                                                }
+                                                else if (s == "Cancelled")
+                                                {
+                                                    <span class="badge bg-danger">Cancelled</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">@item.BookingStatus</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT CARDS -->
+        <div class="col-lg-4 d-flex flex-column gap-4">
+
+            <div class="small-card warning">
+                <div>
+                    <p class="text-muted mb-1">Pending Complaints</p>
+                    <h2>@Model.PendingComplaints</h2>
+                    <span class="badge bg-warning text-dark">Needs Attention</span>
+                </div>
+                <div class="small-icon warning-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+
+            <div class="small-card danger">
+                <div>
+                    <p class="text-muted mb-1">Fraud Alerts</p>
+                    <h2>@Model.FraudAlerts</h2>
+                    <span class="badge bg-danger">Security Risk</span>
+                </div>
+                <div class="small-icon danger-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    body {
+    background: #f4f7fb;
+}
+
+/* HEADER */
+.dashboard-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.dashboard-title{
+    font-size:28px;
+    font-weight:700;
+}
+
+.dashboard-subtitle{
+    color:#6b7280;
+    margin:0;
+}
+
+.dashboard-date{
+    background:#fff;
+    padding:10px 16px;
+    border-radius:12px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.06);
+    font-size:14px;
+}
+
+/* CARDS */
+.dashboard-card{
+    background:#fff;
+    padding:20px;
+    border-radius:20px;
+    display:flex;
+    gap:15px;
+    align-items:center;
+    box-shadow:0 6px 20px rgba(0,0,0,0.05);
+    transition:0.3s;
+}
+
+.dashboard-card:hover{
+    transform:translateY(-5px);
+}
+
+.card-icon{
+    width:60px;
+    height:60px;
+    border-radius:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:22px;
+}
+
+.green{background:#22c55e;}
+.blue{background:#3b82f6;}
+.orange{background:#f59e0b;}
+.pink{background:#ec4899;}
+
+.dashboard-card h2{
+    margin:0;
+    font-size:24px;
+}
+
+/* TABLE CARD */
+.table-card{
+    background:#fff;
+    border-radius:20px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.05);
+}
+
+/* HEADER */
+.table-header{
+    padding:15px 20px;
+    border-bottom:1px solid #eee;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* SCROLL FIX WRAPPER */
+.table-scroll-wrapper{
+    padding:10px;
+}
+
+/* SCROLL AREA */
+.table-scroll{
+    max-height:320px;
+    overflow-y:auto;
+    border-radius:12px;
+}
+
+/* HIDE SCROLLBAR (CLEAN LOOK) */
+.table-scroll::-webkit-scrollbar{
+    width:4px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+    border-radius:10px;
+}
+
+.table-scroll::-webkit-scrollbar-track{
+    background:transparent;
+}
+
+/* RIGHT CARDS */
+.small-card{
+    background:#fff;
+    border-radius:20px;
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 6px 20px rgba(0,0,0,0.05);
+}
+
+.small-card h2{
+    margin:5px 0;
+}
+
+.small-icon{
+    width:55px;
+    height:55px;
+    border-radius:14px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:20px;
+}
+
+.warning-icon{
+    background:#f7c049;
+    color:#f59e0b;
+}
+
+.danger-icon{
+    background:#fe4b4b;
+    color:#ef4444;
+}
+</style>
+
+<script>
+    const today = new Date();
+
+    const options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: '2-digit'
+    };
+
+    document.getElementById("todayDate").innerText =
+        today.toLocaleDateString('en-GB', options);
+</script>

@@ -1,0 +1,166 @@
+﻿@model BookingService.Models.ViewModels.ProviderGpsTrackingViewModel
+
+@{
+    ViewData["Title"] = "Tracking";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<div class="container py-4">
+
+    <h3 class="fw-bold mb-4">Customer GPS Tracking</h3>
+
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body">
+
+            <h5>Customer: @Model.CustomerName</h5>
+
+            <h4 class="text-success fw-bold">Distance: <span id="distanceText">@Model.DistanceKm km</span></h4>
+
+            <div id="map" style="height:550px; border-radius:20px;"></div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+@section scripts{
+    <script>
+
+    let map =
+    L.map('map')
+    .setView([20.5937, 78.9629], 13);
+
+    L.tileLayer(
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+    ).addTo(map);
+
+    let providerMarker;
+    let customerMarker;
+
+    function updateProviderGps()
+    {
+    navigator.geolocation.getCurrentPosition(
+    function(position)
+    {
+    $.post(
+    '/Provider/UpdateProviderLocation',
+    {
+    lat: position.coords.latitude,
+    lng: position.coords.longitude
+    }
+    );
+    }
+    );
+    }
+
+    function loadTracking()
+    {
+    if (@Model.BookingId == 0)
+    {
+        // Provider-only tracking
+        $.get('/Provider/GetProviderLocation', function (res) {
+            if (!res.success) return;
+
+            if (res.providerLat == null || res.providerLng == null) return;
+
+            $("#distanceText").text("N/A");
+
+            if (!providerMarker) {
+                providerMarker = L.marker([res.providerLat, res.providerLng]).addTo(map).bindPopup("You");
+            }
+            else {
+                providerMarker.setLatLng([res.providerLat, res.providerLng]);
+            }
+
+            map.setView([res.providerLat, res.providerLng], 13);
+        });
+
+        return;
+    }
+
+    // Booking-specific tracking
+    $.get(
+    '/Provider/GetTrackingData',
+    {
+    bookingId:
+    @Model.BookingId
+    },
+    function(res)
+    {
+    if (!res.success)
+    return;
+
+    $("#distanceText")
+    .text(
+    res.distanceKm
+    + " km"
+    );
+
+    if (!providerMarker)
+    {
+    providerMarker =
+    L.marker([
+    res.providerLat,
+    res.providerLng
+    ])
+    .addTo(map)
+    .bindPopup("You");
+    }
+    else
+    {
+    providerMarker.setLatLng([
+    res.providerLat,
+    res.providerLng
+    ]);
+    }
+
+    if (!customerMarker)
+    {
+    customerMarker =
+    L.marker([
+    res.userLat,
+    res.userLng
+    ])
+    .addTo(map)
+    .bindPopup("Customer");
+    }
+    else
+    {
+    customerMarker.setLatLng([
+    res.userLat,
+    res.userLng
+    ]);
+    }
+
+    map.fitBounds([
+    [
+    res.providerLat,
+    res.providerLng
+    ],
+    [
+    res.userLat,
+    res.userLng
+    ]
+    ]);
+    });
+    }
+
+    setInterval(function ()
+    {
+    updateProviderGps();
+    loadTracking();
+
+    }, 5000);
+
+    updateProviderGps();
+    loadTracking();
+
+</script>
+}

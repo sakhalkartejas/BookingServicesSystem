@@ -1,0 +1,559 @@
+﻿@model BookingService.Models.ViewModels.UserDashboardViewModel
+@using BookingService.Models
+
+@{
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- HERO SLIDER -->
+<section id="home" class="mb-5">
+
+    <div class="container">
+
+        <div class="content-card p-0 overflow-hidden rounded-4 shadow-sm">
+
+            <div id="mainCarousel"
+                 class="carousel slide carousel-fade carousel-dark"
+                 data-bs-ride="carousel">
+
+                <div class="carousel-inner">
+
+                    <div class="carousel-item active">
+                        <img src="~/images/slide1.jpeg"
+                             class="d-block w-100 slider-img" />
+
+                        @* <div class="carousel-caption">
+                            <h1>Professional Home Services</h1>
+                            <p>
+                                Book trusted electricians,
+                                plumbers and more.
+                            </p>
+
+                            <a href="#services"
+                                   class="btn btn-warning btn-lg">
+                                See Services
+                            </a>
+                        </div> *@
+                    </div>
+
+                    <div class="carousel-item">
+                        <img src="~/images/slide2.jpeg"
+                             class="d-block w-100 slider-img" />
+@* 
+                        <div class="carousel-caption">
+                            <h1>Trusted Professionals</h1>
+
+                            <p>
+                                Fast and reliable service
+                                at your doorstep.
+                            </p>
+
+                            <a href="#services"
+                                   class="btn btn-warning btn-lg">
+                                See Services
+                            </a>
+                        </div> *@
+                    </div>
+
+                    <div class="carousel-item">
+                        <img src="~/images/slide3.jpeg"
+                             class="d-block w-100 slider-img" />
+@* 
+                        <div class="carousel-caption">
+                            <h1>QuickoServe</h1>
+
+                            <p>
+                                One platform for all
+                                home solutions.
+                            </p>
+
+                            <a href="#services"
+                                   class="btn btn-warning btn-lg">
+                                See Services
+                            </a>
+                        </div> *@
+                    </div>
+
+                </div>
+
+                <button class="carousel-control-prev"
+                        type="button"
+                        data-bs-target="#mainCarousel"
+                        data-bs-slide="prev">
+
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+
+                <button class="carousel-control-next"
+                        type="button"
+                        data-bs-target="#mainCarousel"
+                        data-bs-slide="next">
+
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+@* Prompt user to complete profile if required *@
+@if (ViewBag.ProfileIncomplete == true)
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            Swal.fire({
+                title: 'Please complete your profile first',
+                text: 'Complete your profile to get the best experience.',
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'Create Now',
+                cancelButtonText: 'Later'
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    window.location.href = '/User/EditProfile';
+                }
+            });
+        });
+    </script>
+}
+
+<!-- VISION -->
+<section class="mb-5">
+
+    <div class="container">
+
+        <div class="content-card text-center p-5">
+
+            <h2 class="section-title mb-3">
+                Our Vision
+            </h2>
+
+            <p class="vision-text mb-0">
+                At QuickoServe, our vision is to make services simple, fast, and trustworthy for everyone. We strive to connect customers with skilled professionals through a seamless and reliable platform that ensures convenience, quality, and customer satisfaction. By combining technology with trusted service providers, we aim to deliver hassle-free solutions right at your doorstep.
+                <br/>
+                QuickoServe provides trusted and professional home services with fast booking and expert technicians.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ACTIVITY OVERVIEW -->
+<section class="mb-5">
+
+    <div class="container">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+            <div>
+               @*  <h2 class="fw-bold mb-1">
+                    Welcome, @Model?.FullName
+                </h2> *@
+
+                <p class="text-muted mb-0">
+                    Here is your activity overview
+                </p>
+            </div>
+
+            @* <a href="/User/BookService"
+                   class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-plus-circle me-2"></i>
+                Book Service
+            </a> *@
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-4 col-md-6">
+                <div class="card shadow-sm border-0 rounded-4 p-4 text-center h-100">
+
+                    <i class="bi bi-journal-text fs-1 text-primary mb-3"></i>
+
+                    <h6 class="text-muted">
+                        Total Bookings
+                    </h6>
+
+                    <h2 class="fw-bold">
+                        @(Model?.TotalBookings ?? 0)
+                    </h2>
+
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="card shadow-sm border-0 rounded-4 p-4 text-center h-100">
+
+                    <i class="bi bi-lightning-charge fs-1 text-success mb-3"></i>
+
+                    <h6 class="text-muted">
+                        Active Bookings
+                    </h6>
+
+                    <h2 class="fw-bold">
+                        @(Model?.ActiveBookings ?? 0)
+                    </h2>
+
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="card shadow-sm border-0 rounded-4 p-4 text-center h-100">
+
+                    <i class="bi bi-credit-card fs-1 text-danger mb-3"></i>
+
+                    <h6 class="text-muted">
+                        Pending Payments
+                    </h6>
+
+                    <h2 class="fw-bold">
+                        @(Model?.PendingPayments ?? 0)
+                    </h2>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- QUICK ACTIONS -->
+<section class="mb-5">
+
+    <div class="container">
+
+        <h2 class="section-title text-center mb-4">
+            Quick Actions
+        </h2>
+
+        <div class="row g-4">
+
+            <div class="col-lg-4 col-md-6">
+                <a href="/User/Bookings"
+                       class="btn btn-outline-dark w-100 p-4 h-100">
+
+                    <i class="bi bi-list-check fs-1 d-block mb-2"></i>
+                    My Bookings
+                </a>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <a href="/User/Payments"
+                       class="btn btn-outline-success w-100 p-4 h-100">
+
+                    <i class="bi bi-wallet2 fs-1 d-block mb-2"></i>
+                    Payments
+                </a>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <a href="/User/Profile"
+                       class="btn btn-outline-secondary w-100 p-4 h-100">
+
+                    <i class="bi bi-person fs-1 d-block mb-2"></i>
+                    Profile
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section id="services" class="mb-5">
+
+    <div class="container">
+
+        <h2 class="section-title text-center mb-5">
+            Our Services
+        </h2>
+
+        <!-- HORIZONTAL SCROLL WRAPPER -->
+        <div class="d-flex overflow-auto gap-4 pb-3 services-scroll">
+
+            @if (Model.Categories != null && Model.Categories.Any())
+            {
+                foreach (var item in Model.Categories)
+                {
+                    <div class="flex-shrink-0" style="width:260px;">
+
+                        <div class="card shadow-sm border-0 rounded-4 overflow-hidden h-100 service-card">
+
+                            <img src="/CategoryImages/@item.CategoryImage"
+                                 class="card-img-top service-img"
+                                 alt="@item.CategoryName"
+                                 style="height:180px; object-fit:cover;" />
+
+                            <div class="card-body text-center d-flex flex-column">
+
+                                <h5 class="fw-bold">@item.CategoryName</h5>
+
+                                <a asp-controller="User"
+                                       asp-action="ServicesByCategory"
+                                       asp-route-id="@item.CategoryId"
+                                       class="btn btn-dark mt-auto rounded-pill">
+                                    View Services
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="w-100 text-center">
+                    <p class="text-muted">No categories found</p>
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- WHY CHOOSE -->
+<section class="mb-5">
+
+    <div class="container">
+
+        <div class="content-card text-center p-5">
+
+            <h2 class="section-title mb-5">
+                Why Choose QuickoServe
+            </h2>
+
+            <div class="row g-4">
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="why-box h-100">
+                        ⚡
+                        <h5>Fast Service</h5>
+                        <p>Quick doorstep service</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="why-box h-100">
+                        👨‍🔧
+                        <h5>Experts</h5>
+                        <p>Verified professionals</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="why-box h-100">
+                        🛡️
+                        <h5>Secure</h5>
+                        <p>Safe booking system</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="why-box h-100">
+                        💰
+                        <h5>Affordable</h5>
+                        <p>Best pricing</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= STATS ================= -->
+<section>
+
+    <div class="page-container">
+
+        <div class="content-card text-center">
+
+            <h2 class="section-title mb-5">
+                Numbers That Speak
+            </h2>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <div class="stat-box h-100">
+                        <h2>1000+</h2>
+                        <p>Services</p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="stat-box h-100">
+                        <h2>700+</h2>
+                        <p>Customers</p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="stat-box h-100">
+                        <h2>50+</h2>
+                        <p>Experts</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="mb-5">
+
+    <div class="container">
+
+        <div class="content-card p-5">
+
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-6 text-center">
+                    <img src="~/images/Main_logo.png"
+                         class="img-fluid about-img" alt="QuickoServe Logo" />
+                </div>
+
+                <div class="col-lg-6">
+
+                    <h2 class="section-title">
+                        About Us
+                    </h2>
+
+                    <!-- Paragraph 1: The Hook -->
+                    <p class="text fs-5 mb-3">
+                        QuickoServe is a trusted home service platform designed to make everyday service booking simple, fast, and reliable. We connect customers with skilled and verified professionals for a wide range of home services, ensuring convenience and quality at every step.
+                    </p>
+
+                    <!-- Paragraph 2: The Core Value -->
+                    <p class="text fs-5 mb-3">
+                        Our goal is to save your time and effort by providing hassle-free booking, trusted service providers, real-time updates, and dependable customer support. Whether you need repair, maintenance, cleaning, or professional assistance, QuickoServe is committed to delivering efficient and professional services right to your doorstep.
+                    </p>
+
+                    <!-- Paragraph 3: The Mission -->
+                    <p class="text fs-5 mb-0 fw-medium text-dark">
+                        At QuickoServe, customer satisfaction, trust, and service excellence are at the heart of everything we do.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="mb-5">
+
+    <div class="container">
+
+        <div class="content-card p-5 contact-card"> 
+            <div class="text-center mb-5"> 
+                <h2 class="section-title mb-3"> Contact Us </h2> 
+                <p class="text-muted contact-subtitle"> We’d love to hear from you! Whether you have questions, feedback, service inquiries, or need assistance, our team is here to help you. </p> 
+            </div> 
+       
+         <!-- CONTACT INFO --> 
+         <div class="row justify-content-center g-4"> 
+             <div class="col-md-4"> 
+                 <div class="contact-box text-center"> 
+                     <div class="contact-icon"> 📞 </div> 
+                     <h5 class="fw-bold mb-2"> Call Us </h5> 
+                     <p class="mb-0"> +91 9876543210 </p> </div> 
+             </div> 
+             <div class="col-md-4"> 
+                 <div class="contact-box text-center"> 
+                     <div class="contact-icon"> ✉️ </div> 
+                     <h5 class="fw-bold mb-2"> Email Us </h5> 
+                     <p class="mb-0"> quickoserve@gmail.com </p> 
+                 </div>
+             </div> 
+             <div class="col-md-4"> 
+                 <div class="contact-box text-center"> 
+                     <div class="contact-icon"> 🌐 </div> 
+                     <h5 class="fw-bold mb-2"> Website </h5> 
+                     <p class="mb-0"> www.quickoserve.com </p> 
+                 </div> 
+             </div> 
+         </div> 
+         <!-- BOTTOM TEXT --> 
+         <div class="text-center mt-5"> 
+             <p class="contact-description text-muted mb-0"> Feel free to contact us for any service-related queries or support. QuickoServe is committed to providing fast, reliable, and professional assistance to make your experience smooth and hassle-free. </p> 
+         </div>
+        </div>
+
+    </div>
+
+</section>
+
+<style>
+    .about-img {
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+        max-height: 450px;
+        border-radius: 20px;
+        padding: 15px;
+    }
+</style>
+
+<style>    .contact-card {
+        border-radius: 24px;
+    }
+
+    .contact-subtitle {
+        max-width: 750px;
+        margin: auto;
+        font-size: 17px;
+    }
+
+    .contact-box {
+        background: #f8fafc;
+        padding: 30px 20px;
+        border-radius: 20px;
+        transition: 0.3s ease;
+        height: 100%;
+        border: 1px solid #e5e7eb;
+    }
+
+        .contact-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+    .contact-icon {
+        font-size: 35px;
+        margin-bottom: 15px;
+    }
+
+    .contact-description {
+        font-size: 16px;
+        max-width: 850px;
+        margin: auto;
+        line-height: 1.8;
+    }
+</style>

@@ -1,0 +1,650 @@
+﻿@model List<BookingService.Models.ViewModels.UserBookingViewModel>
+
+@{
+    ViewData["Title"] = "My Bookings";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<section class="py-4">
+
+    <div class="page-container">
+
+        <!-- PAGE HEADER -->
+        <div class="content-card mb-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        My Bookings
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        Track your service requests in real-time
+                    </p>
+                </div>
+
+                <a href="/User/Dashboard"
+                       class="btn btn-outline-dark rounded-pill px-4">
+
+                    <i class="fa-solid fa-arrow-left me-2"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-4 bookings-scroll">
+
+                    @foreach (var item in Model.OrderByDescending(x => x.BookingId))
+                {
+                    <div class="col-xl-4 col-lg-6">
+
+                        <div class="card border-0 shadow rounded-4 h-100 booking-card">
+
+                            <!-- HEADER -->
+                            <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <h6 class="fw-bold mb-1">
+                                            Booking #@item.BookingId
+                                        </h6>
+
+                                        <small class="text-muted">
+                                            @(item.BookingDate?.ToString("dd MMM yyyy"))
+                                        </small>
+                                    </div>
+
+                                        @switch (item.BookingStatus)
+                                        {
+                                            case "Pending":
+                                                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                                                    Pending
+                                                </span>
+                                                break;
+
+                                            case "Confirmed":
+                                                <span class="badge bg-primary rounded-pill px-3 py-2">
+                                                    Confirmed
+                                                </span>
+                                                break;
+
+                                            case "SentToProviders":
+                                                <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                                    Searching Provider
+                                                </span>
+                                                break;
+
+                                            case "Accepted":
+                                                <span class="badge bg-primary rounded-pill px-3 py-2">
+                                                    Accepted
+                                                </span>
+                                                break;
+
+                                            case "InProgress":
+                                                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                                                    In Progress
+                                                </span>
+                                                break;
+
+                                            case "WaitingForCustomerConfirmation":
+                                                <span class="badge rounded-pill px-3 py-2 text-white"
+                                                      style="background:#6f42c1;">
+                                                    Waiting Confirmation
+                                                </span>
+                                                break;
+
+                                            case "Completed":
+                                                <span class="badge bg-success rounded-pill px-3 py-2">
+                                                    Completed
+                                                </span>
+                                                break;
+
+                                            case "Paid":
+                                                <span class="badge rounded-pill px-3 py-2 text-white"
+                                                      style="background:#198754;">
+                                                    Paid
+                                                </span>
+                                                break;
+
+                                            case "Dispute":
+                                                <span class="badge rounded-pill px-3 py-2 text-white"
+                                                      style="background:#8b0000;">
+                                                    Dispute
+                                                </span>
+                                                break;
+
+                                            case "Rejected":
+                                                <span class="badge bg-danger rounded-pill px-3 py-2">
+                                                    Rejected
+                                                </span>
+                                                break;
+
+                                            case "Cancelled":
+                                                <span class="badge bg-danger rounded-pill px-3 py-2">
+                                                    Cancelled
+                                                </span>
+                                                break;
+
+                                            default:
+                                                <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                                    @item.BookingStatus
+                                                </span>
+                                                break;
+                                        }
+
+                                </div>
+
+                            </div>
+
+                            <!-- BODY -->
+                            <div class="card-body px-4">
+
+                                <h4 class="fw-bold mb-4">
+                                    @item.ServiceName
+                                </h4>
+
+                                <div>
+
+                                    <p>
+                                        <i class="fa-solid fa-user text-primary me-2"></i>
+                                        <strong>Provider:</strong> @item.ProviderName
+                                    </p>
+
+                                    <p>
+                                        <i class="fa-solid fa-calendar text-success me-2"></i>
+                                        <strong>Date:</strong>
+                                        @(item.ServiceDate?.ToString("dd MMM yyyy"))
+                                    </p>
+
+                                    <p>
+                                        <i class="fa-solid fa-clock text-warning me-2"></i>
+                                        <strong>Time:</strong>
+                                        @{ 
+                                            var rawTime = item.ServiceTime ?? string.Empty;
+                                            var displayTime = rawTime;
+
+                                            if (!string.IsNullOrWhiteSpace(rawTime))
+                                            {
+                                                if (DateTime.TryParse(rawTime, out var dt))
+                                                {
+                                                    displayTime = dt.ToString("hh:mm tt");
+                                                }
+                                                else if (TimeSpan.TryParse(rawTime, out var ts))
+                                                {
+                                                    displayTime = DateTime.Today.Add(ts).ToString("hh:mm tt");
+                                                }
+                                            }
+                                        }
+                                        @displayTime
+                                    </p>
+
+                                    <p>
+                                        <i class="fa-solid fa-location-dot text-danger me-2"></i>
+                                        <strong>Address:</strong>
+                                        @item.BookingAddress
+                                    </p>
+
+                                    <p>
+                                        <i class="fa-solid fa-wallet text-success me-2"></i>
+                                        <strong>Amount:</strong>
+                                        ₹@item.TotalAmount
+                                    </p>
+
+                                    @if (!string.IsNullOrEmpty(item.AppliedCouponCode)
+                                                && item.DiscountPercent.HasValue
+                                                && item.DiscountPercent > 0)
+                                    {
+                                        <p class="text-success">
+                                            <i class="fa-solid fa-tag me-2"></i>
+                                            <strong>Coupon:</strong>
+                                            @item.AppliedCouponCode
+                                            (@item.DiscountPercent% off)
+                                        </p>
+                                    }
+
+                                    <p class="d-flex align-items-center gap-2">
+
+                                        <i class="fa-solid fa-shield-halved text-primary"></i>
+
+                                        <strong>OTP Status:</strong>
+
+                                        @if (item.IsOtpVerified == true)
+                                        {
+                                            <span class="badge bg-success rounded-pill">
+                                                <i class="fa-solid fa-check-circle me-1"></i>
+                                                Verified
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark rounded-pill">
+                                                <i class="fa-solid fa-hourglass-half me-1"></i>
+                                                Pending
+                                            </span>
+                                        }
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <!-- FOOTER -->
+                                <!-- FOOTER -->
+                                <div class="card-footer bg-transparent border-0 p-4">
+
+                                    <div class="d-grid gap-2">
+
+                                        <!-- DETAILS -->
+                                        <a asp-controller="User"
+                                               asp-action="BookingDetails"
+                                               asp-route-id="@item.BookingId"
+                                               class="btn btn-dark rounded-pill">
+
+                                            <i class="fa-solid fa-eye me-2"></i>
+                                            View Details
+                                        </a>
+
+                                        <!-- PAYMENT -->
+                                        @if (item.BookingStatus == "Completed" || item.BookingStatus == "ServiceConfirmedByUser")
+                                        {
+                                            <a href="/User/PayNow/@item.BookingId"
+                                                   class="btn btn-success rounded-pill">
+
+                                                <i class="fa-solid fa-credit-card me-2"></i>
+                                                Pay Now
+                                            </a>
+                                        }
+
+                                        <!-- CANCEL -->
+                                        @if (item.BookingStatus == "Pending"
+                                                || item.BookingStatus == "Accepted")
+                                        {
+                                            <button class="btn btn-outline-danger rounded-pill cancel-booking-btn"
+                                                    data-id="@item.BookingId">
+
+                                                <i class="fa-solid fa-xmark me-2"></i>
+                                                Cancel Booking
+                                            </button>
+                                        }
+
+                                        <!-- CHAT -->
+                                        @if (item.BookingStatus == "Accepted"
+                                                || item.BookingStatus == "InProgress")
+                                        {
+                                            <a asp-controller="User"
+                                               asp-action="Chat"
+                                               asp-route-bookingId="@item.BookingId"
+                                               class="btn btn-primary rounded-pill">
+
+                                                <i class="fa-solid fa-comments me-2"></i>
+                                                Chat With Provider
+                                            </a>
+                                        }
+
+                                        @* TRACK PROVIDER - show only when provider accepted or service in progress *@
+                                        @if (item.BookingStatus == "Accepted" || item.BookingStatus == "InProgress")
+                                        {
+                                            <a asp-controller="User"
+                                               asp-action="TrackProvider"
+                                               asp-route-bookingId="@item.BookingId"
+                                                   class="btn btn-info rounded-pill">
+
+                                                <i class="fa-solid fa-location-dot me-2"></i>
+                                                Track Provider
+                                            </a>
+                                        }
+
+                                        <!-- WAITING CUSTOMER CONFIRMATION -->
+                                        @if (item.BookingStatus ==
+                                                "WaitingForCustomerConfirmation")
+                                        {
+                                            <div class="alert alert-info rounded-4 mb-2">
+
+                                                <strong>
+                                                    Provider marked service completed.
+                                                </strong>
+
+                                                <br />
+
+                                                Was service completed successfully?
+
+                                            </div>
+
+                                            <button class="btn btn-success rounded-pill"
+                                                    onclick="confirmCompletion(@item.BookingId)">
+
+                                                <i class="fa-solid fa-check me-2"></i>
+                                                Confirm Completion
+                                            </button>
+
+                                            <button class="btn btn-danger rounded-pill"
+                                                    onclick="reportIssue(@item.BookingId)">
+
+                                                <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                                                Report Issue
+                                            </button>
+                                        }
+
+                                        <!-- REVIEW -->
+                                        @if (item.CanGiveReview)
+                                        {
+                                            <a asp-controller="User"
+                                               asp-action="AddReview"
+                                               asp-route-bookingId="@item.BookingId"
+                                               class="btn btn-warning rounded-pill">
+
+                                                <i class="fa-solid fa-star me-2"></i>
+                                                Give Review
+                                            </a>
+                                        }
+
+                                        <!-- REPORT ISSUE for completed bookings only (WaitingForCustomerConfirmation has its own button) -->
+                                        @if (item.BookingStatus == "Completed")
+                                        {
+                                            <button class="btn btn-danger rounded-pill" onclick="reportIssue(@item.BookingId)">
+                                                <i class="bi bi-exclamation-triangle me-2"></i> Report Issue
+                                            </button>
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                }
+
+            </div>
+            
+        }
+        else
+        {
+            <div class="content-card text-center py-5">
+
+                <i class="fa-solid fa-calendar-xmark fa-4x text-muted mb-3"></i>
+
+                <h4 class="fw-bold">No Bookings Found</h4>
+
+                <p class="text-muted">Start by booking your first service.</p>
+
+                <a href="/User/Dashboard"
+                       class="btn btn-dark rounded-pill px-4">
+                    Explore Services
+                </a>
+
+            </div>
+        }
+
+    </div>
+
+</section>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+
+        $(document).on('click',
+        '.cancel-booking-btn',
+        function () {
+
+        let bookingId =
+        $(this).data('id');
+
+        Swal.fire({
+        title: 'Cancel Booking?',
+        text:
+        'This booking will be cancelled permanently.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText:
+        'Yes, Cancel',
+        cancelButtonText: 'No'
+        })
+        .then((result) => {
+
+        if (result.isConfirmed) {
+        window.location.href =
+        '/User/CancelBooking/' +
+        bookingId;
+        }
+        });
+
+        });
+
+    </script>
+
+    <script>
+
+        function confirmCompletion(
+        bookingId) {
+
+        Swal.fire({
+        title: 'Confirm Service?',
+        text:
+        'Are you sure service is completed successfully?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText:
+        'Yes, Confirm'
+        })
+        .then((result) => {
+
+        if (!result.isConfirmed)
+        return;
+
+        $.ajax({
+
+        url:
+        '/User/ConfirmServiceCompleted',
+
+        type: 'POST',
+
+        data: {
+        bookingId:
+        bookingId,
+        isConfirmed:
+        true
+        },
+
+        success:
+        function (response) {
+
+        if (response.success) {
+
+        Swal.fire({
+        icon:
+        'success',
+
+        title:
+        response.message
+        })
+        .then(() => {
+
+        window.location.href =
+        '/User/PayNow/' +
+        bookingId;
+        });
+        }
+        else {
+
+        Swal.fire(
+        'Error',
+        response.message,
+        'error'
+        );
+        }
+        }
+        });
+
+        });
+        }
+
+    </script>
+
+    <script>
+
+        function reportIssue(
+        bookingId) {
+
+        Swal.fire({
+        title: 'Report Issue',
+        input: 'textarea',
+        inputLabel:
+        'Describe your issue',
+        inputPlaceholder:
+        'Example: Provider left work incomplete...',
+        showCancelButton:
+        true,
+        confirmButtonText:
+        'Submit Complaint'
+        })
+        .then((result) => {
+
+        if (!result.isConfirmed)
+        return;
+
+        $.ajax({
+
+        url:
+        '/User/ConfirmServiceCompleted',
+
+        type: 'POST',
+
+        data: {
+        bookingId:
+        bookingId,
+        isConfirmed:
+        false
+        },
+
+        success:
+        function (response) {
+
+        if (response.success) {
+
+        Swal.fire({
+        icon:
+        'success',
+
+        title:
+        response.message
+        })
+        .then(() => {
+        location.reload();
+        });
+        }
+        else {
+
+        Swal.fire(
+        'Error',
+        response.message,
+        'error'
+        );
+        }
+        }
+        });
+
+        });
+        }
+
+    </script>
+
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text:
+            '@TempData["Success"]'
+            });
+        </script>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text:
+            '@TempData["Error"]'
+            });
+        </script>
+    }
+}
+
+<style>
+
+    /* BOOKINGS SCROLL AREA */
+    .bookings-scroll {
+    max-height: 105vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 10px;
+    }
+
+    /* SCROLLBAR */
+    .bookings-scroll::-webkit-scrollbar {
+    width: 10px;
+    }
+
+    .bookings-scroll::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 20px;
+    }
+
+    .bookings-scroll::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #ff9800, #ff5722);
+    border-radius: 20px;
+    border: 2px solid #f1f1f1;
+    }
+
+    .bookings-scroll::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #fb8c00, #f4511e);
+    }
+
+    /* CARD DESIGN */
+    .booking-card {
+    transition: all 0.3s ease;
+    border-radius: 25px;
+    }
+
+    .booking-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 35px rgba(0,0,0,0.12);
+    }
+
+    /* OTP STATUS */
+    .otp-status-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8f9fa;
+    padding: 14px 16px;
+    border-radius: 16px;
+    margin-top: 12px;
+    }
+
+    /* MOBILE */
+    @@media(max-width:768px) {
+
+    .bookings-scroll {
+    max-height: unset;
+    overflow: visible;
+    padding-right: 0;
+    }
+    }
+
+</style>

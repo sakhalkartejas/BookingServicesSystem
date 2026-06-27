@@ -1,0 +1,172 @@
+﻿@model List<BookingService.Models.ViewModels.FraudViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">Fraud Detection System</h3>
+    </div>
+
+    <div class="table-card">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Fraud Type</th>
+                        <th>Risk</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <!-- USER -->
+                            <td>@item.UserName</td>
+
+                            <!-- TYPE -->
+                            <td>@item.FraudType</td>
+
+                            <!-- RISK -->
+                            <td>
+                                @if (item.RiskLevel == "High")
+                                {
+                                    <span class="badge bg-danger">High</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Medium</span>
+                                }
+                            </td>
+
+                            <!-- DESCRIPTION -->
+                            <td>@item.Description</td>
+
+                            <!-- STATUS (FIXED) -->
+                            <td>
+                                @if (item.Status == "Resolved")
+                                {
+                                    <span class="badge bg-success">Resolved</span>
+                                }
+                                else if (item.Status == "Blocked")
+                                {
+                                    <span class="badge bg-danger">Blocked</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                }
+                            </td>
+
+                            <!-- DATE -->
+                            <td>
+                                @item.DetectedDate?.ToString("dd MMM yyyy")
+                            </td>
+
+                            <!-- ACTIONS -->
+                            <td>
+                                <div class="d-flex gap-2">
+
+                                    @if (item.Status == "Blocked")
+                                    {
+                                        <button class="btn btn-sm btn-success"
+                                                onclick="updateStatus(@item.FraudId, 'Resolved')">
+                                            <i class="fa fa-check"></i> Resolve
+                                        </button>
+                                    }
+                                    else if (item.Status == "Resolved")
+                                    {
+                                        <button class="btn btn-sm btn-danger"
+                                                onclick="updateStatus(@item.FraudId, 'Blocked')">
+                                            <i class="fa fa-ban"></i> Block
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-danger"
+                                                onclick="updateStatus(@item.FraudId, 'Blocked')">
+                                            <i class="fa fa-ban"></i> Block
+                                        </button>
+                                    }
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function updateStatus(id, status) {
+
+    Swal.fire({
+    title: "Are you sure?",
+    text: "Mark this as " + status + "?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes",
+    cancelButtonText: "No"
+    }).then((result) => {
+
+    if (result.isConfirmed) {
+
+    $.ajax({
+    url: '/Admin/UpdateStatus',
+    type: 'POST',
+    data: {
+    id: id,
+    status: status
+    },
+
+    success: function (res) {
+
+    if (res.success) {
+
+    Swal.fire({
+    icon: "success",
+    title: "Updated!",
+    text: "Status changed to " + status,
+    timer: 1200,
+    showConfirmButton: false
+    });
+
+    setTimeout(() => {
+    location.reload();
+    }, 1200);
+
+    } else {
+    Swal.fire("Error", "Update failed", "error");
+    }
+    },
+
+    error: function () {
+    Swal.fire("Error", "Server error", "error");
+    }
+    });
+    }
+    });
+    }
+</script>

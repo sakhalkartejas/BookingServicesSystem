@@ -1,0 +1,269 @@
+﻿@model BookingService.Models.ViewModels.UserViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3 class="fw-bold">
+
+            <i class="fa-solid fa-user me-2 text-primary"></i>
+
+            User Details
+
+        </h3>
+
+        <!-- BACK BUTTON -->
+
+        <a asp-controller="Admin"
+               asp-action="Users"
+               class="btn btn-outline-secondary rounded-pill px-4">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+    <!-- MAIN CARD -->
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+        <div class="card-body p-4">
+
+            <div class="row g-5 align-items-start">
+
+                <!-- LEFT PROFILE SECTION -->
+
+                <div class="col-lg-3 text-center">
+
+                    @if (!string.IsNullOrEmpty(Model.ProfileImage))
+                    {
+                        <img src="~/ProfileImages/@Model.ProfileImage"
+                             class="profile-image shadow-sm"
+                             alt="User Image" />
+                    }
+                    else
+                    {
+                        <img src="~/images/no-image.png"
+                             class="profile-image shadow-sm"
+                             alt="No Image" />
+                    }
+
+                    <h4 class="fw-bold mt-4 mb-1">
+
+                        @Model.FullName
+
+                    </h4>
+
+                    <p class="text-muted mb-3">
+
+                        @Model.Role
+
+                    </p>
+
+                    @if (Model.Status == "Active")
+                    {
+                        <span class="badge bg-success px-4 py-2 rounded-pill">
+
+                            <i class="fa-solid fa-circle-check me-1"></i>
+
+                            Active User
+
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger px-4 py-2 rounded-pill">
+
+                            <i class="fa-solid fa-ban me-1"></i>
+
+                            Blocked User
+
+                        </span>
+                    }
+
+                </div>
+
+                <!-- RIGHT DETAILS SECTION -->
+
+                <div class="col-lg-9">
+
+                    <div class="row">
+
+                        <!-- FULL NAME -->
+
+                        <div class="col-md-6 mb-4">
+
+                            <label class="detail-label">
+
+                                <i class="fa-solid fa-user text-primary me-2"></i>
+
+                                Full Name
+
+                            </label>
+
+                            <div class="detail-box">
+
+                                @Model.FullName
+
+                            </div>
+
+                        </div>
+
+                        <!-- EMAIL -->
+
+                        <div class="col-md-6 mb-4">
+
+                            <label class="detail-label">
+
+                                <i class="fa-solid fa-envelope text-primary me-2"></i>
+
+                                Email Address
+
+                            </label>
+
+                            <div class="detail-box">
+
+                                @Model.Email
+
+                            </div>
+
+                        </div>
+
+                        <!-- PHONE -->
+
+                        <div class="col-md-6 mb-4">
+
+                            <label class="detail-label">
+
+                                <i class="fa-solid fa-phone text-primary me-2"></i>
+
+                                Phone Number
+
+                            </label>
+
+                            <div class="detail-box">
+
+                                @Model.PhoneNumber
+
+                            </div>
+
+                        </div>
+
+                        <!-- ADDRESS -->
+
+                        <div class="col-md-6 mb-4">
+
+                            <label class="detail-label">
+
+                                <i class="fa-solid fa-location-dot text-primary me-2"></i>
+
+                                Address
+
+                            </label>
+
+                            <div class="detail-box">
+
+                                @Model.Address
+
+                            </div>
+
+                        </div>
+
+                        <!-- ROLE -->
+
+                        <div class="col-md-6 mb-4">
+
+                            <label class="detail-label">
+
+                                <i class="fa-solid fa-user-shield text-primary me-2"></i>
+
+                                Role
+
+                            </label>
+
+                            <div class="detail-box">
+
+                                @Model.Role
+
+                            </div>
+
+                        </div>
+
+                        <!-- STATUS -->
+
+                        <div class="col-md-6 mb-4">
+
+                            <label class="detail-label">
+
+                                <i class="fa-solid fa-circle-info text-primary me-2"></i>
+
+                                Account Status
+
+                            </label>
+
+                            <div class="detail-box">
+
+                                @Model.Status
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+    .profile-image {
+        width: 190px;
+        height: 190px;
+        object-fit: cover;
+        border-radius: 25px;
+        border: 4px solid #f1f1f1;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #6c757d;
+        margin-bottom: 10px;
+        display: block;
+        font-size: 14px;
+    }
+
+    .detail-box {
+        background: #f8f9fa;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 15px;
+        font-weight: 500;
+        min-height: 55px;
+        display: flex;
+        align-items: center;
+        transition: 0.3s;
+    }
+
+        .detail-box:hover {
+            background: #f1f5ff;
+            border-color: #dbe4ff;
+        }
+
+</style>

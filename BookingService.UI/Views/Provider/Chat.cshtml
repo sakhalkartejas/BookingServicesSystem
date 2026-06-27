@@ -1,0 +1,237 @@
+﻿@model List<BookingService.Models.ViewModels.ChatViewModel>
+
+@{
+    ViewData["Title"] = "Provider Chats";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+
+    var bookingId = ViewBag.BookingId;
+    var customerId = ViewBag.CustomerId;
+    var providerId = ViewBag.ProviderId;
+}
+
+<div class="container py-4">
+
+   
+
+    <div class="content-card mb-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <h2 class="fw-bold mb-1">
+                    My Chats
+                </h2>
+
+                <p class="text-muted mb-0">
+                    chat for easy conversation
+                </p>
+            </div>
+        
+
+            <a asp-controller="Provider" asp-action="ActiveBookings" class="btn btn-outline-dark rounded-pill px-4">
+
+                <i class="fa-solid fa-arrow-left me-2"></i>
+                Back
+            </a>
+
+        </div>
+       
+
+    </div>
+</div>
+
+
+
+<div class="container py-4">
+
+    <div class="card shadow border-0 rounded-4">
+
+        <!-- HEADER -->
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">💬 Customer Chat</h5>
+            <span class="badge bg-primary">Booking #@bookingId</span>
+        </div>
+
+        <!-- CHAT BOX -->
+        <div id="chatBox"
+             class="p-3"
+             style="height:420px; overflow-y:auto; background:#f8f9fa;">
+
+            @foreach (var msg in Model)
+            {
+                var isMe = msg.SenderId == providerId;
+
+                <div class="d-flex mb-2 @(isMe ? "justify-content-end" : "justify-content-start")">
+
+                    <div class="p-2 rounded-3 shadow-sm"
+                         style="max-width:70%;
+                        background:@(isMe ? "#0d6efd" : "#ffffff");
+                        color:@(isMe ? "white" : "black");">
+
+                        <div style="word-break:break-word;">
+                            @msg.MessageText
+                        </div>
+
+                        <div class="small mt-1" style="opacity:0.6; font-size:11px;">
+                            @msg.SentDate.ToString("hh:mm tt")
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        <!-- INPUT -->
+        <div class="p-3 border-top d-flex gap-2">
+
+            <input type="text"
+                   id="messageInput"
+                   class="form-control rounded-3"
+                   placeholder="Type message..."
+                   autocomplete="off" />
+
+            <button class="btn btn-primary px-4" onclick="sendMessage()">
+                Send
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- SignalR ready -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+<script>
+
+    const bookingId = @bookingId;
+    const customerId = @customerId;
+    const providerId = @providerId;
+
+    // =========================
+    // SignalR chat connection
+    // =========================
+    const chatConnection = new signalR.HubConnectionBuilder()
+        .withUrl('/chatHub')
+        .withAutomaticReconnect()
+        .build();
+
+    chatConnection.start().then(function () {
+        // connected
+    }).catch(function (err) {
+        console.error(err.toString());
+    });
+
+    // RECEIVE REAL-TIME MESSAGE
+    chatConnection.on('ReceiveMessage', function (msg) {
+        // only handle messages for this booking and involving this conversation
+        try {
+            // some payloads use messageText or message
+            appendMessage(msg);
+        }
+        catch (e) { console.error(e); }
+    });
+
+    // =========================
+    // SEND MESSAGE (via SignalR)
+    // =========================
+    function sendMessage() {
+        let message = $("#messageInput").val();
+
+        if (!message || message.trim() === "") return;
+
+        // invoke hub method which will save and broadcast
+        chatConnection.invoke('SendMessage', bookingId, providerId, customerId, message)
+            .then(function () {
+                $('#messageInput').val('');
+                // append locally for immediate feedback (server will also send back)
+                appendMessage({ senderId: providerId, messageText: message, time: getTime() });
+            })
+            .catch(function (err) {
+                console.error(err.toString());
+            });
+    }
+
+    // =========================
+    // APPEND MESSAGE
+    // =========================
+    function appendMessage(msg) {
+
+    let isMe = msg.senderId === providerId;
+
+    let html = `
+    <div class="d-flex mb-2 ${isMe ? 'justify-content-end' : 'justify-content-start'}">
+
+    <div class="p-2 rounded-3 shadow-sm"
+    style="max-width:70%;
+    background:${isMe ? '#0d6efd' : '#ffffff'};
+    color:${isMe ? 'white' : 'black'}">
+
+    <div style="word-break:break-word;">
+    ${escapeHtml(msg.messageText ?? msg.message)}
+    </div>
+
+    <div class="small mt-1" style="opacity:0.6; font-size:11px;">
+    ${msg.time ?? ''}
+    </div>
+
+    </div>
+
+    </div>`;
+
+    $("#chatBox").append(html);
+    scrollBottom();
+    }
+
+    // =========================
+    // AUTO SCROLL
+    // =========================
+    function scrollBottom() {
+    let box = document.getElementById("chatBox");
+    box.scrollTop = box.scrollHeight;
+    }
+
+    // =========================
+    // TIME (12-hour with AM/PM)
+    // =========================
+    function getTime() {
+        const d = new Date();
+        let hours = d.getHours();
+        const minutes = String(d.getMinutes()).padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12; // convert 0 -> 12
+        return hours + ':' + minutes + ' ' + ampm;
+    }
+
+    // =========================
+    // HTML SAFE (IMPORTANT)
+    // =========================
+    function escapeHtml(text) {
+    return (text || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+    }
+
+    // =========================
+    // INIT
+    // =========================
+    $(document).ready(function () {
+    scrollBottom();
+    });
+
+    // send message on Enter key
+    $(document).on('keydown', '#messageInput', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+</script>

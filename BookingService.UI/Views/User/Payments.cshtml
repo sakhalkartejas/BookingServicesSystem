@@ -1,0 +1,339 @@
+﻿@model List<BookingService.Models.ViewModels.UserPaymentViewModel>
+
+@{
+    ViewData["Title"] = "Payments";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<section class="py-4">
+
+    <div class="page-container">
+
+        <!-- HEADER -->
+        <div class="content-card mb-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h2 class="fw-bold mb-1">My Payments</h2>
+                    <p class="text-muted mb-0">View and manage your payment history</p>
+                </div>
+
+                <a href="/User/Dashboard"
+                       class="btn btn-outline-dark rounded-pill px-4">
+                    <i class="fa-solid fa-arrow-left me-2"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-4 payments-scroll">
+
+                    @foreach (var item in Model.OrderByDescending(x => x.PaymentId))
+                {
+                    <div class="col-xl-4 col-lg-6">
+
+                        <div class="card border-0 shadow rounded-4 h-100 payment-card">
+
+                            <!-- HEADER -->
+                            <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div>
+                                        <h6 class="fw-bold mb-1">
+                                            Payment #@item.PaymentId
+                                        </h6>
+
+                                        <small class="text-muted">
+                                            Booking #@item.BookingId
+                                        </small>
+                                    </div>
+
+                                    @switch (item.PaymentStatus)
+                                    {
+                                        case "Paid":
+                                            <span class="badge bg-success rounded-pill px-3 py-2">Paid</span>
+                                            break;
+
+                                        case "Pending":
+                                            <span class="badge bg-warning text-dark rounded-pill px-3 py-2">Pending</span>
+                                            break;
+
+                                        case "Failed":
+                                            <span class="badge bg-danger rounded-pill px-3 py-2">Failed</span>
+                                            break;
+
+                                        case "Refunded":
+                                            <span class="badge bg-info rounded-pill px-3 py-2">Refunded</span>
+                                            break;
+
+                                        default:
+                                            <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                                @(item.PaymentStatus ?? "Unknown")
+                                            </span>
+                                            break;
+                                    }
+
+                                </div>
+
+                            </div>
+
+                            <!-- BODY -->
+                            <div class="card-body px-4">
+
+                                <h4 class="fw-bold mb-4">
+                                    @item.ServiceName
+                                </h4>
+
+                                <div>
+
+                                    <p>
+                                        <i class="fa-solid fa-user text-primary me-2"></i>
+                                        <strong>Provider:</strong> @item.ProviderName
+                                    </p>
+
+                                    <p>
+                                        <i class="fa-solid fa-wallet text-success me-2"></i>
+                                        <strong>Amount:</strong> ₹@item.Amount
+                                    </p>
+
+                                    <p>
+                                        <i class="fa-solid fa-credit-card text-warning me-2"></i>
+                                        <strong>Method:</strong>
+                                        @(string.IsNullOrEmpty(item.PaymentMethod) ? "Not Selected" : item.PaymentMethod)
+                                    </p>
+
+                                    <p>
+                                        <i class="fa-solid fa-hashtag text-info me-2"></i>
+                                        <strong>Transaction:</strong>
+                                        @(string.IsNullOrEmpty(item.TransactionId) ? "Not Available" : item.TransactionId)
+                                    </p>
+
+                                    <p>
+                                        <i class="fa-solid fa-calendar text-danger me-2"></i>
+                                        <strong>Date:</strong>
+                                        @(item.PaymentDate.HasValue
+                                            ? item.PaymentDate.Value.ToString("dd MMM yyyy hh:mm tt")
+                                            : "Not Paid Yet")
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <!-- FOOTER -->
+                            <div class="card-footer bg-transparent border-0 p-4">
+
+                                <div class="d-grid gap-2">
+
+                                    @if (item.PaymentStatus == "Pending" || item.PaymentStatus == "Failed")
+                                    {
+                                        <button class="btn btn-success rounded-pill pay-now-btn"
+                                                data-bookingid="@item.BookingId">
+                                            <i class="fa-solid fa-credit-card me-2"></i>
+                                            Pay Now
+                                        </button>
+                                    }
+
+                                    <a href="/User/BookingDetails/@item.BookingId"
+                                           class="btn btn-outline-dark rounded-pill">
+                                        <i class="fa-solid fa-eye me-2"></i>
+                                        View Booking
+                                    </a>
+
+                                    @if (item.PaymentStatus == "Paid")
+                                    {
+                                        <a asp-controller="User"
+                                           asp-action="DownloadInvoice"
+                                           asp-route-id="@item.BookingId"
+                                           class="btn btn-success rounded-pill">
+
+                                            <i class="fa-solid fa-download me-2"></i>
+                                            Download Invoice
+                                        </a>
+                                    }
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+            
+        }
+        else
+        {
+            <div class="content-card text-center py-5">
+
+                <i class="fa-solid fa-wallet fa-4x text-muted mb-3"></i>
+
+                <h4 class="fw-bold">No Payments Found</h4>
+                <p class="text-muted">You don’t have any payment history yet.</p>
+
+                <a href="/User/Bookings"
+                       class="btn btn-dark rounded-pill px-4">
+                    View Bookings
+                </a>
+
+            </div>
+        }
+
+    </div>
+
+</section>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+
+        $(document).on('click', '.pay-now-btn', function () {
+
+        let bookingId = $(this).data('bookingid');
+
+        Swal.fire({
+        title: 'Proceed Payment?',
+        text: 'You will continue payment for this booking.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Pay Now',
+        cancelButtonText: 'Cancel'
+        }).then((result) => {
+
+        if (result.isConfirmed) {
+        window.location.href = '/User/PayNow/' + bookingId;
+        }
+
+        });
+
+        });
+
+    </script>
+
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: '@TempData["Success"]'
+            });
+        </script>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: '@TempData["Error"]'
+            });
+        </script>
+    }
+
+}
+
+<style>
+
+    /* =========================
+    PAYMENTS SCROLL
+    ========================== */
+
+    .payments-scroll {
+    max-height: 78vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 10px;
+    }
+
+    /* CUSTOM SCROLLBAR */
+    .payments-scroll::-webkit-scrollbar {
+    width: 10px;
+    }
+
+    .payments-scroll::-webkit-scrollbar-track {
+    background: #f3f4f6;
+    border-radius: 20px;
+    }
+
+    .payments-scroll::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #22c55e, #16a34a);
+    border-radius: 20px;
+    border: 2px solid #f3f4f6;
+    }
+
+    .payments-scroll::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #16a34a, #15803d);
+    }
+
+    /* =========================
+    CARD DESIGN
+    ========================== */
+
+    .payment-card {
+    transition: all 0.3s ease;
+    border-radius: 28px;
+    overflow: hidden;
+    background: #fff;
+    }
+
+    .payment-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 35px rgba(0,0,0,0.12);
+    }
+
+    /* HEADER */
+    .payment-card .card-header {
+    background: linear-gradient(to right, #f8fafc, #ffffff);
+    }
+
+    /* BODY INFO */
+    .payment-card p {
+    margin-bottom: 14px;
+    font-size: 15px;
+    }
+
+    .payment-card strong {
+    color: #111827;
+    }
+
+    /* BUTTONS */
+    .payment-card .btn {
+    border-radius: 50px;
+    font-weight: 600;
+    transition: 0.25s ease;
+    }
+
+    .payment-card .btn:hover {
+    transform: translateY(-2px);
+    }
+
+    /* BADGE */
+    .badge {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    }
+
+    /* MOBILE */
+    @@media(max-width:768px) {
+
+    .payments-scroll {
+    max-height: unset;
+    overflow: visible;
+    padding-right: 0;
+    }
+    }
+
+</style>

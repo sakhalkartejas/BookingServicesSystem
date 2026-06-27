@@ -1,0 +1,218 @@
+﻿@model BookingService.Models.ViewModels.UserProviderTrackingViewModel
+
+@{
+    ViewData["Title"] = "Tracking";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+
+    .tracking-card {
+    border-radius: 20px;
+    border: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    }
+
+    #map {
+    height: 500px;
+    border-radius: 20px;
+    }
+
+    .distance-box {
+    font-size: 18px;
+    font-weight: 600;
+    }
+
+</style>
+
+<div class="container py-4">
+
+    <div class="card tracking-card p-4">
+
+        <h3 class="fw-bold">
+            Live Provider Tracking
+        </h3>
+
+        <p class="text-muted mb-4">
+            Provider:
+            <strong>@Model.ProviderName</strong>
+        </p>
+
+        <div class="row mb-4">
+
+            <div class="col-md-6">
+
+                <div class="distance-box">
+                    Distance:
+                    <span id="distanceText">
+                        Calculating...
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="col-md-6 text-end">
+
+                <div class="distance-box">
+                    Last Updated:
+                    <span id="updatedText">
+                        --
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div id="map"></div>
+
+    </div>
+
+</div>
+
+@section scripts{
+    <script>
+
+    var providerLat =
+    @Model.ProviderLatitude;
+
+    var providerLng =
+    @Model.ProviderLongitude;
+
+    var userLat =
+    @Model.UserLatitude;
+
+    var userLng =
+    @Model.UserLongitude;
+
+    var map = L.map('map')
+    .setView([providerLat, providerLng], 14);
+
+    L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+    attribution:
+    '&copy; OpenStreetMap'
+    }
+    ).addTo(map);
+
+    var providerMarker =
+    L.marker([providerLat, providerLng])
+    .addTo(map)
+    .bindPopup("Provider");
+
+    var userMarker =
+    L.marker([userLat, userLng])
+    .addTo(map)
+    .bindPopup("You");
+
+    var line =
+    L.polyline([
+    [providerLat, providerLng],
+    [userLat, userLng]
+    ]).addTo(map);
+
+    function updateDistance(lat1, lon1,
+    lat2, lon2)
+    {
+    var R = 6371;
+
+    var dLat =
+    (lat2 - lat1) *
+    Math.PI / 180;
+
+    var dLon =
+    (lon2 - lon1) *
+    Math.PI / 180;
+
+    var a =
+    Math.sin(dLat/2) *
+    Math.sin(dLat/2) +
+
+    Math.cos(lat1*Math.PI/180)
+    *
+    Math.cos(lat2*Math.PI/180)
+    *
+    Math.sin(dLon/2)
+    *
+    Math.sin(dLon/2);
+
+    var c =
+    2 * Math.atan2(
+    Math.sqrt(a),
+    Math.sqrt(1-a));
+
+    var distance =
+    R * c;
+
+    $("#distanceText")
+    .text(distance.toFixed(2)
+    + " km");
+    }
+
+    updateDistance(
+    providerLat,
+    providerLng,
+    userLat,
+    userLng
+    );
+
+    function refreshLocation() {
+
+    $.get(
+    '/User/GetProviderLiveLocation',
+    {
+    bookingId:
+    @Model.BookingId
+    },
+    function(res)
+    {
+    if(res.success)
+    {
+    providerLat =
+    res.latitude;
+
+    providerLng =
+    res.longitude;
+
+    providerMarker
+    .setLatLng([
+    providerLat,
+    providerLng
+    ]);
+
+    line.setLatLngs([
+    [providerLat,
+    providerLng],
+
+    [userLat,
+    userLng]
+    ]);
+
+    updateDistance(
+    providerLat,
+    providerLng,
+    userLat,
+    userLng
+    );
+
+    $("#updatedText")
+    .text(
+    res.updated
+    );
+    }
+    });
+    }
+
+    setInterval(
+    refreshLocation,
+    5000
+    );
+
+</script>
+}

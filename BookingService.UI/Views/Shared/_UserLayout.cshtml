@@ -1,0 +1,518 @@
+﻿@using Microsoft.AspNetCore.Http
+
+@{
+    var userName = Context.Session.GetString("Name") ?? "Guest";
+    var role = Context.Session.GetString("Role") ?? "";
+    var notificationCount = ViewBag.NotificationCount as int? ?? 0;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - QuickoServe</title>
+    <link rel="icon" type="image/png" href="~/images/Q.png">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <!-- Shared site and home styles first -->
+    <link rel="stylesheet" href="~/css/_Layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+
+    <!-- User specific styles override after shared ones -->
+    <link rel="stylesheet" href="~/css/User.css" asp-append-version="true" />
+
+    <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3">
+
+            <div class="container">
+
+                <!-- LOGO -->
+                <a class="navbar-brand" asp-controller="User" asp-action="Dashboard">
+                    <img src="~/images/QuickoServe_logo.png" class="logo-img" />
+                </a>
+
+                <!-- MOBILE TOGGLER -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- NAV LINKS -->
+                <ul class="navbar-nav mx-auto gap-4">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/User/Dashboard#home">
+                            Home
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/User/Dashboard#services">
+                            Services
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/User/Dashboard#about">
+                            About
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/User/Dashboard#contact">
+                            Contact
+                        </a>
+                    </li>
+
+                </ul>
+
+                    <!-- RIGHT SIDE -->
+                    <div class="d-flex align-items-center gap-3">
+
+                        <!-- SEARCH -->
+                    <div class="search-container position-relative">
+
+                        <input type="text"
+                               id="searchBox"
+                               class="search-box form-control"
+                               placeholder="Search categories..." />
+
+                        <i class="bi bi-search search-icon"></i>
+
+                        <!-- DROPDOWN -->
+                        <div id="searchResults"
+                             class="bg-white shadow rounded position-absolute w-100"
+                             style="top:40px; z-index:999; display:none; max-height:300px; overflow:auto;">
+                        </div>
+
+                    </div>
+
+                        <!-- NOTIFICATION -->
+                    <div class="dropdown">
+
+                        <button class="btn position-relative" data-bs-toggle="dropdown" onclick="loadUserNotifications()">
+
+                            <i class="bi bi-bell fs-5"></i>
+
+                            <span id="userNotifCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display:none;">
+                                @notificationCount
+                            </span>
+
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end p-2" style="width:300px; max-height:320px; overflow-y:auto;" id="userNotifList">
+
+                            <li class="fw-bold px-2 pb-2">Notifications</li>
+
+                            <li class="text-muted small px-2" id="userNotifSummary">Loading...</li>
+
+                        </ul>
+
+                    </div>
+                        <!-- USER NAME -->
+                        <div class="text-dark">
+                            Welcome, @userName
+                        </div>
+
+                        <!-- 3 DOT MENU -->
+                        <button class="btn" data-bs-toggle="offcanvas" data-bs-target="#userSidebar">
+                            <i class="bi bi-three-dots-vertical fs-4"></i>
+                        </button>
+
+                         <li class="list-group-item border-0 bg-transparent">
+                             <a class="btn logout-btn w-100"
+                               asp-controller="Auth"
+                               asp-action="Logout">
+
+                               <i class="bi bi-box-arrow-right me-2"></i> Logout
+
+                              </a>
+                         </li>
+                    </div>
+
+            </div>
+
+            
+
+        </nav>
+
+    </header>
+
+    <!-- SIDEBAR -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="userSidebar">
+
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+
+        <div class="offcanvas-body">
+
+            <ul class="list-group list-group-flush">
+
+                <li class="list-group-item">
+                    <a href="/User/Dashboard">
+                        <i class="bi bi-house me-2"></i> Home
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/User/Categories">
+                        <i class="bi bi-grid me-2"></i> Book Services
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/User/Bookings">
+                        <i class="bi bi-journal-text me-2"></i> My Bookings
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/User/Payments">
+                        <i class="bi bi-credit-card me-2"></i> Payments
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/User/MyWishlist">
+                        <i class="bi bi-heart me-2"></i> Wishlist
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/User/MyCoupons">
+                        <i class="bi bi-ticket-perforated-fill me-2"></i>My Coupons
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/User/MyReviews">
+                        <i class="bi bi-star me-2"></i> Reviews
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/User/Profile">
+                        <i class="bi bi-person me-2"></i> Profile
+                    </a>
+                </li>
+
+            </ul>
+
+
+        </div>
+    </div>
+    <!-- MAIN CONTENT -->
+    <main>
+        @RenderBody()
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer-section">
+        <div class="container text-center">
+            © 2026 QuickoServe. All Rights Reserved.
+        </div>
+        <hr />
+    </footer>
+
+    <!-- JS -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const userConn = new signalR.HubConnectionBuilder()
+            .withUrl("/notificationHub")
+            .withAutomaticReconnect()
+            .build();
+
+        userConn.start().then(function () {
+            console.log('SignalR connected for user');
+        }).catch(function (err) { console.error('SignalR start failed', err); });
+
+        userConn.on('ReceiveNotification', function (data) {
+            try {
+                // Extract text and date from multiple payload shapes sent by server
+                var text = (data && (data.text || data.notificationText || data.notification || data.NotificationText)) || '';
+                var date = (data && (data.date || data.notificationDate || data.NotificationDate)) || '';
+
+                console.log('ReceiveNotification payload:', data, 'extracted text:', text);
+
+                // increment badge
+                let count = parseInt($('#userNotifCount').text() || '0');
+                count = isNaN(count) ? 0 : count + 1;
+                $('#userNotifCount').text(count).show();
+
+                // safe insert
+                const safeText = $('<div/>').text(text).html();
+                const safeDate = $('<div/>').text(date).html();
+                $('#userNotifList').prepend(`\n<li class="p-2 border-bottom fw-bold" onclick="handleUserNotifClick(null, '${safeText.replace(/'/g, "\\'")}')">${safeText}<br/><small class="text-muted">${safeDate}</small></li>`);
+
+                // If this is a reschedule request from provider, show immediate popup to user
+                var m = (text || '').toString().match(/^RescheduleRequest:Booking#?(\d+)/i);
+                if (m && m[1]) {
+                    const bid = m[1];
+                    Swal.fire({
+                        title: 'Provider requested reschedule',
+                        text: 'The provider has requested to reschedule your booking #' + bid + '. Would you like to reschedule now?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, reschedule',
+                        cancelButtonText: 'No'
+                    }).then(function (result) {
+                        if (result.isConfirmed) {
+                            window.location.href = '/User/Rebook?bookingId=' + bid;
+                            return;
+                        }
+
+                        // user declined: notify server to cancel booking
+                        $.post('/User/RespondToReschedule', { bookingId: bid, accept: false }, function (resp) {
+                            if (resp && resp.success) {
+                                Swal.fire('Cancelled', resp.message || 'Booking cancelled', 'success').then(function () { location.reload(); });
+                            } else {
+                                Swal.fire('Error', resp.message || 'Failed to cancel booking', 'error');
+                            }
+                        });
+                    });
+                }
+            }
+            catch (e) {
+                console.error('Error in ReceiveNotification handler', e, data);
+            }
+        });
+
+        function loadUserNotifications() {
+            $.get('/User/GetNotifications', function (res) {
+                if (!res.success) return;
+
+                let count = res.unreadCount || 0;
+                if (count > 0) {
+                    $('#userNotifCount').text(count).show();
+                    $('#userNotifSummary').text('You have ' + count + ' new notifications');
+                } else {
+                    $('#userNotifCount').hide();
+                    $('#userNotifSummary').text('No notifications');
+                }
+
+                let html = '';
+                // show only unread notifications in the dropdown; read ones are removed after marking
+                const unread = (res.notifications || []).filter(n => !n.isRead);
+
+                // only show up to 5 items visibly; if more, add a footer link to 'View all'
+                const VISIBLE_LIMIT = 5;
+                const visible = unread.slice(0, VISIBLE_LIMIT);
+
+                visible.forEach(n => {
+                    // escape text for safe insertion
+                    const text = (n.notificationText || '').replace(/'/g, "\\'");
+                    html += `\n<li class="p-2 border-bottom bg-light" onclick="handleUserNotifClick(${n.notificationId}, '${text}')">\n<div class="fw-bold">${n.notificationText}</div>\n<small class="text-muted">${n.date}</small>\n</li>`;
+                });
+
+                if (visible.length === 0) html = '<li class="text-muted px-2">No new notifications</li>';
+
+                // if there are more than the limit, show a footer link to view all
+                // no footer link shown — dropdown only displays the visible items
+
+                $('#userNotifList').html('<li class="fw-bold px-2 pb-2">Notifications</li>' + html);
+            });
+        }
+
+        function markUserNotif(id) {
+            $.post('/User/MarkNotificationAsRead', { notificationId: id }, function (res) {
+                if (res.success) {
+                    loadUserNotifications();
+                }
+            });
+        }
+
+        function handleUserNotifClick(notificationId, text) {
+            // mark as read on server if we have an id, then navigate
+            if (notificationId) {
+                $.post('/User/MarkNotificationAsRead', { notificationId: notificationId }, function (res) {
+                    // reload notifications list to update UI
+                    loadUserNotifications();
+                    navigateBasedOnNotification(text, 'user');
+                });
+            } else {
+                navigateBasedOnNotification(text, 'user');
+            }
+        }
+
+        function navigateBasedOnNotification(text, role) {
+            if (!text) return;
+            // handle reschedule notification specially
+            var rr = text.match(/^RescheduleRequest:Booking#?(\d+)/i);
+            if (rr && rr[1]) {
+                var rb = rr[1];
+                Swal.fire({
+                    title: 'Provider requested reschedule',
+                    text: 'The provider requested to reschedule booking #' + rb + '. Would you like to reschedule now?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, reschedule',
+                    cancelButtonText: 'No'
+                }).then(function (r) {
+                    if (r.isConfirmed) {
+                        window.location.href = '/User/Rebook?bookingId=' + rb;
+                        return;
+                    }
+
+                    // user declined -> inform server to cancel booking
+                    $.post('/User/RespondToReschedule', { bookingId: rb, accept: false }, function (resp) {
+                        if (resp && resp.success) {
+                            Swal.fire('Cancelled', resp.message || 'Booking cancelled', 'success').then(function () { location.reload(); });
+                        } else {
+                            Swal.fire('Error', resp.message || 'Failed to cancel booking', 'error');
+                        }
+                    });
+                });
+                return;
+            }
+            // try to extract a booking id from the text e.g. "Booking #123" or "#123"
+            let m = text.match(/Booking\s*#?(\d+)/i) || text.match(/#(\d+)/);
+            if (m && m[1]) {
+                const id = m[1];
+                if ((/message|chat/i).test(text)) {
+                    // go to chat for this booking
+                    if (role === 'provider')
+                        location.href = '/Provider/Chat?bookingId=' + id;
+                    else
+                        location.href = '/User/Chat?bookingId=' + id;
+                    return;
+                }
+
+                // default: go to booking details
+                if (role === 'provider')
+                    location.href = '/Provider/BookingDetails/' + id;
+                else
+                    location.href = '/User/BookingDetails/' + id;
+                return;
+            }
+
+            // fallback: if it mentions requests, go to provider requests, otherwise go to notifications page
+            if (/request|requests/i.test(text) && role === 'provider') {
+                location.href = '/Provider/BookingRequests';
+                return;
+            }
+
+            // default fallback: open notifications page or dashboard
+            if (role === 'provider') location.href = '/Provider/Dashboard';
+            else location.href = '/User/Dashboard';
+        }
+
+        $(function () { loadUserNotifications(); });
+    </script>
+    <script>
+
+        // ================= SEARCH FUNCTION =================
+        $("#searchBox").on("keyup", function () {
+
+        let keyword = $(this).val();
+
+        if (keyword.length < 2) {
+        $("#searchResults").hide();
+        return;
+        }
+
+        $.ajax({
+        url: '/User/Search',
+        type: 'GET',
+        data: { keyword: keyword },
+        success: function (res) {
+
+        let html = "";
+
+        if (res.categories.length > 0) {
+        html += "<div class='p-2 text-muted'>Categories</div>";
+
+        res.categories.forEach(c => {
+        // ensure image path is absolute so browser can load it
+        let imageSrc = c.image ? (c.image.startsWith('/') ? c.image : '/' + c.image) : '';
+        let imageHtml = imageSrc ? `<img src="${imageSrc}" alt="${c.name}" onerror="this.style.display='none'" style="width:30px; height:30px; object-fit:cover; border-radius:4px; margin-right:8px;" />` : `<i class='bi bi-grid me-2'></i>`;
+
+        html += `
+        <div class='p-2 border-bottom search-item d-flex align-items-center'
+        onclick="location.href='/User/ServicesByCategory/${c.id}'"
+        style="cursor:pointer;">
+        ${imageHtml}
+        <span>${c.name}</span>
+        </div>`;
+        });
+        }
+
+        if (res.services.length > 0) {
+        html += "<div class='p-2 text-muted'>Services</div>";
+
+        res.services.forEach(s => {
+        let svcImg = s.image ? (s.image.startsWith('/') ? s.image : '/' + s.image) : '';
+        let imageHtml = svcImg ? `<img src="${svcImg}" alt="${s.name}" onerror="this.style.display='none'" style="width:30px; height:30px; object-fit:cover; border-radius:4px; margin-right:8px;" />` : `<i class='bi bi-gear me-2'></i>`;
+
+        html += `
+        <div class='p-2 border-bottom search-item d-flex align-items-center'
+        onclick="location.href='/User/BookService/${s.id}'"
+        style="cursor:pointer;">
+        ${imageHtml}
+        <span>${s.name}</span>
+        </div>`;
+        });
+        }
+
+        $("#searchResults").html(html).show();
+        }
+        });
+        });
+
+        // hide dropdown
+        $(document).click(function (e) {
+        if (!$(e.target).closest("#searchBox").length) {
+        $("#searchResults").hide();
+        }
+        });
+
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/notificationHub")
+        .withAutomaticReconnect()
+        .build();
+
+        connection.on("ReceiveNotification", function (data) {
+
+        let count = parseInt($("#notifCount").text() || "0");
+        $("#notifCount").text(count + 1);
+
+        $("#notifList").prepend(`
+        <li class="p-2 border-bottom">
+        <div class="fw-bold">${data.notificationText}</div>
+        <small class="text-muted">${data.notificationDate}</small>
+        </li>
+        `);
+        });
+
+        connection.start();
+    </script>
+</body>
+</html>

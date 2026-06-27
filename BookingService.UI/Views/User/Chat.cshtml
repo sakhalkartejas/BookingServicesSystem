@@ -1,0 +1,207 @@
+﻿@{
+    ViewData["Title"] = "Chats";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+
+    var bookingId = ViewBag.BookingId;
+    var userId = ViewBag.UserId;
+    var providerId = ViewBag.ProviderId;
+}
+
+<div class="container py-4">
+
+    
+    <div class="content-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                My Chats
+            </h2>
+
+            <p class="text-muted mb-0">
+                chat for easy conversation
+            </p>
+        </div>
+
+
+            <a href="/User/Bookings
+"
+                   class="btn btn-outline-dark rounded-pill px-4">
+
+                <i class="fa-solid fa-arrow-left me-2"></i>
+                Back
+            </a>
+
+        </div>
+
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="card shadow border-0 rounded-4">
+
+        <!-- HEADER -->
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+
+            <h5 class="mb-0">💬 Chat with Provider</h5>
+
+            <!-- UNREAD BADGE -->
+            <span class="badge bg-danger">
+                Unread: @ViewBag.UnreadChats
+            </span>
+
+        </div>
+
+        <!-- CHAT BOX -->
+        <div id="chatBox"
+             style="height:420px; overflow-y:auto; background:#f8f9fa; padding:15px;">
+        </div>
+
+        <!-- INPUT -->
+        <div class="p-3 border-top d-flex gap-2">
+
+            <input id="msg"
+                   class="form-control"
+                   placeholder="Type message..." />
+
+            <button class="btn btn-primary" onclick="send()">
+                Send
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- SIGNALR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script>
+
+    const connection = new signalR.HubConnectionBuilder()
+    .withUrl("/chatHub")
+    .withAutomaticReconnect()
+    .build();
+
+    const bookingId = @bookingId;
+    const userId = @userId;
+    const providerId = @providerId;
+
+    // START CONNECTION
+    connection.start().then(() => {
+    loadMessages();
+    });
+
+    // RECEIVE MESSAGE (REAL TIME)
+    connection.on("ReceiveMessage", function (msg) {
+
+    appendMessage(msg);
+    });
+
+    // SEND MESSAGE
+    function send() {
+
+    let message = $("#msg").val();
+
+    if (!message.trim()) return;
+
+    $.post("/User/SendMessage", {
+    bookingId: bookingId,
+    receiverId: providerId,
+    message: message
+    });
+
+    $("#msg").val("");
+    }
+
+    // send on Enter key
+    $(document).on('keydown', '#msg', function (e) {
+        if (e.key === 'Enter' || e.keyCode === 13) {
+            e.preventDefault();
+            // call send and also append locally for immediate feedback
+            const text = $(this).val();
+            if (!text || !text.trim()) return;
+
+            // append local message immediately
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            appendMessage({ senderId: userId, receiverId: providerId, messageText: text, time: hours + ':' + minutes + ' ' + ampm });
+
+            // send to server
+            $.post('/User/SendMessage', {
+                bookingId: bookingId,
+                receiverId: providerId,
+                message: text
+            });
+
+            $(this).val('');
+        }
+    });
+
+    // LOAD OLD MESSAGES
+    function loadMessages() {
+
+    $.get("/User/LoadMessages", { bookingId: bookingId }, function (data) {
+
+    $("#chatBox").html("");
+
+    data.forEach(m => {
+    appendMessage(m);
+    });
+
+    scrollDown();
+    });
+    }
+
+    // APPEND MESSAGE UI
+    function appendMessage(msg) {
+    let isMe = msg.senderId == userId;
+
+    // support different payload shapes (messageText or message)
+    const text = escapeHtml(msg.messageText ?? msg.message ?? '');
+    const time = msg.time ?? msg.timeString ?? '';
+
+    let html = `
+    <div class="d-flex mb-2 ${isMe ? 'justify-content-end' : 'justify-content-start'}">
+
+    <div class="p-2 rounded-3 shadow-sm"
+    style="max-width:70%;
+    background:${isMe ? '#0d6efd' : '#ffffff'};
+    color:${isMe ? 'white' : 'black'}">
+
+    <div style="word-break:break-word;">
+    ${text}
+    </div>
+
+    <div class="small mt-1" style="opacity:0.6; font-size:11px;">
+    ${time}
+    </div>
+
+    </div>
+
+    </div>`;
+
+    $("#chatBox").append(html);
+    scrollDown();
+    }
+
+    // escape HTML to avoid XSS
+    function escapeHtml(text) {
+        return (text || '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;');
+    }
+
+    // SCROLL
+    function scrollDown() {
+    let box = document.getElementById("chatBox");
+    box.scrollTop = box.scrollHeight;
+    }
+
+</script>

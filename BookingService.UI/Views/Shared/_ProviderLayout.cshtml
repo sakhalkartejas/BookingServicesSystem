@@ -1,0 +1,465 @@
+@using Microsoft.AspNetCore.Http
+
+@{
+    var providerName = Context.Session.GetString("Name") ?? "Provider";
+    var notificationCount = ViewBag.NotificationCount as int? ?? 0;
+
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - QuickoServe</title>
+    <link rel="icon" type="image/png" href="~/images/Q.png">
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- BOOTSTRAP ICONS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- SHARED CSS -->
+    <link rel="stylesheet" href="~/css/_Layout.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/provider.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3">
+
+            <div class="container">
+
+                <!-- LOGO -->
+                <a class="navbar-brand" asp-controller="Provider" asp-action="Dashboard">
+                    <img src="~/images/QuickoServe_logo.png" class="logo-img" />
+                </a>
+
+                <!-- MOBILE TOGGLE -->
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNav">
+
+                    <span class="navbar-toggler-icon"></span>
+
+                </button>
+
+                <!-- PAGE TITLE -->
+                <div class="provider-title">
+                    Service Provider Panel
+                </div>
+
+                <!-- RIGHT SIDE -->
+                <div class="d-flex align-items-center gap-3">
+
+                    <!-- NOTIFICATION -->
+                    <div class="dropdown">
+
+                        <button class="btn notification-btn position-relative" onclick="loadNotifications()"
+                                data-bs-toggle="dropdown">
+
+                            <i class="bi bi-bell fs-5"></i>
+
+                            <span id="notifCount"
+                                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                  style="@(notificationCount > 0 ? "display:block;" : "display:none;")">
+                                @if (notificationCount > 0)
+                                {
+                                    @notificationCount
+                                }
+                            </span>
+
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end p-2" id="notifList" style="width:300px; max-height:320px; overflow-y:auto;">
+                            <li class="text-muted px-2">Loading...</li>
+                        </ul>
+
+                    </div>
+
+                    <!-- WELCOME -->
+                    <div class="provider-name">
+                        Welcome, @providerName
+                    </div>
+
+                    <!-- MENU BUTTON -->
+                    <button class="btn menu-btn"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#providerSidebar">
+
+                        <i class="bi bi-three-dots-vertical fs-4"></i>
+
+                    </button>
+
+                    <!-- LOGOUT -->
+                    <a class="btn logout-btn"
+                           asp-controller="Auth"
+                           asp-action="Logout">
+
+                        <i class="bi bi-box-arrow-right me-1"></i>
+                        Logout
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <!-- OFFCANVAS SIDEBAR -->
+    <div class="offcanvas offcanvas-end"
+         tabindex="-1"
+         id="providerSidebar">
+
+        <div class="offcanvas-header">
+
+            <h5 class="offcanvas-title">
+                Provider Menu
+            </h5>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="offcanvas">
+            </button>
+
+        </div>
+
+        <div class="offcanvas-body">
+
+            <ul class="list-group list-group-flush">
+
+                <li class="list-group-item">
+                    <a href="/Provider/Dashboard">
+                        <i class="bi bi-speedometer2 me-2"></i>
+                        Dashboard
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/Provider/BookingRequests">
+                        <i class="bi bi-journal-check me-2"></i>
+                        Booking Requests
+                    </a>
+                </li>
+
+                <li class ="list-group-item">
+                    <a href="/Provider/ActiveBookings">
+                        <i class="bi bi-briefcase"></i>
+                        Active Bookings
+                    </a>
+                </li>
+
+                <li class ="list-group-item">
+                    <a href="/Provider/BookingHistory">
+                        <i class="bi bi-clock-history"></i>
+                        Booking History
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/Provider/Availability">
+                        <i class="bi bi-calendar-event me-2"></i>
+                        Availability
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/Provider/Attendance">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Attendance
+                    </a>
+                </li>
+
+              @*   <li class="list-group-item">
+                    <a href="/Provider/GpsTracking">
+                        <i class="bi bi-geo-alt me-2"></i>
+                        GPS Tracking
+                    </a>
+                </li> *@
+
+                <li class="list-group-item">
+                    <a href="/Provider/ServiceHistory">
+                        <i class="bi bi-file-earmark-text me-2"></i>
+                        Service History
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/Provider/Earnings">
+                        <i class="bi bi-cash-stack me-2"></i>
+                        Earnings
+                    </a>
+                </li>
+
+                <li class="list-group-item">
+                    <a href="/Provider/Reviews">
+                        <i class="bi bi-star me-2"></i>
+                        Reviews
+                    </a>
+                </li>
+
+               @*  <li class="list-group-item">
+                    <a href="/Provider/Chat">
+                        <i class="bi bi-chat-dots me-2"></i>
+                        Chat
+                    </a>
+                </li> *@
+
+                <li class="list-group-item">
+                    <a href="/Provider/Profile">
+                        <i class="bi bi-person me-2"></i>
+                        Profile
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+    <!-- MAIN -->
+    <main>
+        @RenderBody()
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer-section">
+        <div class="container text-center">
+            © 2026 QuickoServe. All Rights Reserved.
+        </div>
+        <hr />
+    </footer>
+
+
+    <!-- SignalR will be initialized after jQuery is loaded below -->
+    <!-- JS -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- jQuery validate (client-side validation) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+   <script>
+        function loadNotifications() {
+
+        $.get('/Provider/GetNotifications', function (res) {
+
+        let count = res.unreadCount || 0;
+        let pending = res.pendingRequestsCount || 0;
+
+        // total badge includes unread notifications + pending booking requests
+        let total = count + pending;
+
+        // =========================
+        // HANDLE BADGE VISIBILITY
+        // =========================
+        if (total > 0) {
+        $("#notifCount").text(total).show();
+        } else {
+        $("#notifCount").hide();
+        }
+
+        let html = "";
+
+        // helper: format date to "dd MMM yyyy h:mm AM/PM"
+        function formatDateTimeString(raw) {
+            if (!raw) return '';
+            try {
+                var d = new Date(raw);
+                if (!isNaN(d.getTime())) {
+                    var day = String(d.getDate()).padStart(2, '0');
+                    var monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                    var month = monthNames[d.getMonth()];
+                    var year = d.getFullYear();
+                    var hours = d.getHours();
+                    var minutes = String(d.getMinutes()).padStart(2,'0');
+                    var ampm = hours >= 12 ? 'PM' : 'AM';
+                    var hours12 = hours % 12;
+                    if (hours12 === 0) hours12 = 12;
+                    return day + ' ' + month + ' ' + year + ' ' + hours12 + ':' + minutes + ' ' + ampm;
+                }
+            } catch (e) {
+                // ignore
+            }
+            return raw;
+        }
+
+        // Show pending booking requests first (if any)
+            if (res.pendingRequestsCount && res.pendingRequestsCount > 0) {
+            html += `<li class="p-2 border-bottom bg-light fw-bold">`;
+            html += `You have ${res.pendingRequestsCount} pending booking request(s)`;
+            html += `<div class="small mt-1"><a href="/Provider/BookingRequests">View all requests</a></div>`;
+            html += `</li>`;
+
+            // list a few pending requests
+                if (res.pendingRequests && res.pendingRequests.length > 0) {
+                res.pendingRequests.forEach(p => {
+                    // make pending item clickable and removable from the dropdown after click (UI-only)
+                    var formattedPDate = formatDateTimeString(p.date);
+                    html += `
+                    <li class="p-2 border-bottom" data-pending-id="${p.bookingId}" onclick="handlePendingRequestClick(${p.bookingId})">
+                        <div class="fw-bold">${p.customerName}</div>
+                        <div class="small text-muted">Request #${p.bookingId} • ${formattedPDate}</div>
+                    </li>`;
+                });
+            }
+        }
+
+        const rawNotifications = (res.notifications || []);
+
+        if ((!rawNotifications || rawNotifications.length === 0) && (!res.pendingRequestsCount || res.pendingRequestsCount === 0)) {
+            html += `<li class="text-muted px-2">No notifications</li>`;
+        }
+        else {
+            // helper to detect read flag with different casings
+            function isNotificationRead(n) {
+                if (typeof n.isRead !== 'undefined') return !!n.isRead;
+                if (typeof n.IsRead !== 'undefined') return !!n.IsRead;
+                return false; // default assume unread
+            }
+
+            const unread = rawNotifications.filter(n => !isNotificationRead(n));
+
+            if (unread.length === 0 && (!res.pendingRequestsCount || res.pendingRequestsCount === 0)) {
+                html += `<li class="text-muted px-2">No new notifications</li>`;
+            } else {
+                const VISIBLE_LIMIT = 5;
+                const visible = unread.slice(0, VISIBLE_LIMIT);
+
+                visible.forEach(n => {
+                    // support both notificationText / NotificationText and date / Date property names
+                    const text = (n.notificationText ?? n.NotificationText ?? '').toString();
+                    const date = (n.date ?? n.Date ?? '').toString();
+                    const id = (n.notificationId ?? n.NotificationId ?? '');
+
+                    const textEsc = text.replace(/'/g, "\\'");
+
+                    html += `
+                    <li class="p-2 border-bottom bg-light"
+                    onclick="handleProviderNotifClick(${id}, '${textEsc}')">
+
+                    <div class="fw-bold">
+                    ${text}
+                    </div>
+
+                    <small class="text-muted">
+                    ${formatDateTimeString(date)}
+                    </small>
+
+                    </li>`;
+                });
+
+                // no footer link shown — dropdown only displays the visible items
+            }
+        }
+
+        $("#notifList").html(html);
+        });
+        }
+
+        function markAsRead(notificationId) {
+            $.post('/Provider/MarkNotificationRead', { id: notificationId }, function (res) {
+                // reload list after marking
+                loadNotifications();
+            });
+        }
+
+        function handleProviderNotifClick(notificationId, text) {
+            if (notificationId) {
+                $.post('/Provider/MarkNotificationRead', { id: notificationId }, function (res) {
+                    loadNotifications();
+                    navigateBasedOnNotification(text, 'provider');
+                });
+            } else {
+                navigateBasedOnNotification(text, 'provider');
+            }
+        }
+
+        function navigateBasedOnNotification(text, role) {
+            if (!text) return;
+            let m = text.match(/Booking\s*#?(\d+)/i) || text.match(/#(\d+)/);
+            if (m && m[1]) {
+                const id = m[1];
+                if ((/message|chat/i).test(text)) {
+                    if (role === 'provider') location.href = '/Provider/Chat?bookingId=' + id;
+                    else location.href = '/User/Chat?bookingId=' + id;
+                    return;
+                }
+
+                if (role === 'provider') location.href = '/Provider/BookingDetails/' + id;
+                else location.href = '/User/BookingDetails/' + id;
+                return;
+            }
+
+            if (/request|requests/i.test(text) && role === 'provider') {
+                location.href = '/Provider/BookingRequests';
+                return;
+            }
+
+            if (role === 'provider') location.href = '/Provider/Dashboard';
+            else location.href = '/User/Dashboard';
+        }
+</script>
+
+    <script>
+        // auto-load provider notifications on page ready so badge appears without user click
+        $(function () { loadNotifications(); });
+    </script>
+
+    <script>
+        // delegated handler for reschedule buttons in provider lists
+        $(document).on('click', '.btn-reschedule', function (e) {
+            e.preventDefault();
+            var bookingId = $(this).data('booking-id');
+            if (!bookingId) return;
+
+            if (typeof Swal === 'undefined') {
+                if (!confirm('Request reschedule?')) return;
+                $.post('/Provider/RescheduleBooking', { bookingId: bookingId }, function (res) { if (res && res.success) location.reload(); else alert(res.message || 'Failed'); });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Request reschedule?',
+                text: 'This will ask the customer to reschedule the booking. Continue?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, request reschedule'
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+
+                $.post('/Provider/RescheduleBooking', { bookingId: bookingId }, function (res) {
+                    if (res && res.success) {
+                        Swal.fire('Requested', res.message || 'Reschedule request sent', 'success').then(() => location.reload());
+                    } else {
+                        Swal.fire('Error', res.message || 'Failed to send reschedule request', 'error');
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,499 @@
+﻿
+@model List<BookingService.Models.ViewModels.UserCouponViewModel>
+
+@{
+    ViewData["Title"] = "My Coupons";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+
+    var activeCoupons = Model?
+        .Where(x => !x.IsExpired)
+        .ToList();
+
+    var expiredCoupons = Model?
+        .Where(x => x.IsExpired)
+        .OrderByDescending(x => x.CouponId)
+        .ToList();
+
+    var bestCoupon = activeCoupons?.FirstOrDefault();
+}
+
+<section class="py-4">
+
+    <div class="page-container">
+
+        <!-- HEADER -->
+        <div class="content-card mb-4 text-center">
+
+            <h2 class="fw-bold mb-2">
+                <i class="fa-solid fa-ticket text-danger me-2"></i>
+                My Coupons
+            </h2>
+
+            <p class="text-muted mb-0">
+                Best offers available for your bookings
+            </p>
+
+        </div>
+
+        <!-- BEST COUPON -->
+        @if (bestCoupon != null)
+        {
+            <div class="best-coupon-card mb-4">
+
+                <div>
+                    <h5 class="fw-bold mb-1">
+                        Best Coupon Applied
+                    </h5>
+
+                    <div class="coupon-code-large">
+                        @bestCoupon.CouponCode
+                    </div>
+
+                    <small>
+                        Save @bestCoupon.DiscountPercent%
+                    </small>
+                </div>
+
+                <span class="badge bg-success fs-6 px-3 py-2 rounded-pill">
+                    BEST OFFER
+                </span>
+
+            </div>
+        }
+
+        <!-- AVAILABLE COUPONS -->
+        <div class="mb-5">
+
+            <div class="section-title d-flex justify-content-between align-items-center">
+
+                <h4 class="mb-0">
+                    <i class="fa-solid fa-fire text-warning me-2"></i>
+                    Available Coupons
+                </h4>
+
+            </div>
+
+            @if (activeCoupons != null && activeCoupons.Any())
+            {
+                <div class="coupon-slider-wrapper">
+
+                    <!-- LEFT BUTTON -->
+                    <button class="scroll-btn left-btn"
+                            onclick="scrollCoupons('left')">
+
+                        &lt;
+
+                    </button>
+
+                    <!-- HORIZONTAL SCROLL -->
+                    <div class="available-coupons-scroll"
+                         id="availableCouponsScroll">
+
+                        @foreach (var item in activeCoupons)
+                        {
+                            <div class="coupon-slide-item">
+
+                                <div class="coupon-card @(bestCoupon?.CouponId == item.CouponId ? "best-card" : "")">
+
+                                    @if (bestCoupon?.CouponId == item.CouponId)
+                                    {
+                                        <span class="best-badge">
+                                            Auto Applied
+                                        </span>
+                                    }
+
+                                    <div class="coupon-icon">
+                                        <i class="fa-solid fa-ticket"></i>
+                                    </div>
+
+                                    <div class="coupon-code">
+                                        @item.CouponCode
+                                    </div>
+
+                                    <h4 class="discount-text">
+                                        @item.DiscountPercent% OFF
+                                    </h4>
+
+                                    <div class="expiry-text">
+                                        Expires:
+                                        @item.ExpiryDate?.ToString("dd MMM yyyy")
+                                    </div>
+
+                                    @if (bestCoupon?.CouponId == item.CouponId)
+                                    {
+                                        <div class="applied-tag mt-3">
+                                            Applied Automatically
+                                        </div>
+                                    }
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+                    <!-- RIGHT BUTTON -->
+                    <button class="scroll-btn right-btn"
+                            onclick="scrollCoupons('right')">
+
+                        &gt;
+
+                    </button>
+
+                </div>
+            }
+            else
+            {
+                <div class="content-card text-center py-5">
+
+                    <i class="fa-solid fa-ban fs-1 text-muted mb-3"></i>
+
+                    <h5>No Coupons Available</h5>
+
+                </div>
+            }
+
+        </div>
+
+        <!-- EXPIRED COUPONS -->
+        <div>
+
+            <div class="section-title">
+
+                <h4>
+                    <i class="fa-solid fa-clock text-danger me-2"></i>
+                    Expired Coupons
+                </h4>
+
+            </div>
+
+            @if (expiredCoupons != null && expiredCoupons.Any())
+            {
+                <div class="row g-4 expired-coupons-scroll">
+
+                    @foreach (var item in expiredCoupons)
+                    {
+                        <!-- 3 cards in one row -->
+                        <div class="col-lg-4 col-md-6 col-sm-12">
+
+                            <div class="expired-coupon-item">
+
+                                <div class="coupon-card expired-card">
+
+                                    <div class="expired-overlay">
+                                        EXPIRED
+                                    </div>
+
+                                    <div class="coupon-icon text-muted">
+                                        <i class="fa-solid fa-ticket"></i>
+                                    </div>
+
+                                    <div class="coupon-code text-muted">
+                                        @item.CouponCode
+                                    </div>
+
+                                    <h4 class="text-muted">
+                                        @item.DiscountPercent% OFF
+                                    </h4>
+
+                                    <div class="expiry-text text-danger">
+                                        Expired:
+                                        @item.ExpiryDate?.ToString("dd MMM yyyy")
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="content-card text-center py-4">
+
+                    <h6 class="mb-0 text-muted">
+                        No expired coupons
+                    </h6>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+<style>
+
+    .section-title {
+        margin-bottom: 20px;
+    }
+
+    /* ==========================
+           BEST COUPON
+        ========================== */
+
+    .best-coupon-card {
+        background: linear-gradient(135deg,#111,#333);
+        color: white;
+        border-radius: 28px;
+        padding: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 15px 35px rgba(0,0,0,.18);
+    }
+
+    .coupon-code-large {
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: 3px;
+    }
+
+    /* ==========================
+           ACTIVE COUPONS (HORIZONTAL)
+        ========================== */
+
+    .coupon-slider-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .available-coupons-scroll {
+        display: flex;
+        gap: 24px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-behavior: smooth;
+        width: 100%;
+        padding: 15px;
+    }
+
+        .available-coupons-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .available-coupons-scroll::-webkit-scrollbar-thumb {
+            background: #198754;
+            border-radius: 20px;
+        }
+
+    .coupon-slide-item {
+        min-width: 340px;
+        max-width: 340px;
+        flex-shrink: 0;
+    }
+
+    /* ==========================
+           SCROLL BUTTONS
+        ========================== */
+
+    .scroll-btn {
+        width: 58px;
+        height: 58px;
+        border: none;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 8px 22px rgba(0,0,0,.18);
+        position: absolute;
+        z-index: 20;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        font-weight: 900;
+        color: #111;
+        transition: .3s ease;
+    }
+
+        .scroll-btn:hover {
+            background: #198754;
+            color: white;
+            transform: scale(1.08);
+        }
+
+    .left-btn {
+        left: -18px;
+    }
+
+    .right-btn {
+        right: -18px;
+    }
+
+    /* ==========================
+           EXPIRED COUPONS
+           (FIXED 3 PER ROW)
+        ========================== */
+
+    .expired-coupons-scroll {
+        max-height: 650px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 10px;
+    }
+
+        .expired-coupons-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .expired-coupons-scroll::-webkit-scrollbar-thumb {
+            background: crimson;
+            border-radius: 20px;
+        }
+
+    /* CARD */
+
+    .coupon-card {
+        background: #fff;
+        border-radius: 28px;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 8px 30px rgba(0,0,0,.08);
+        transition: .35s;
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+    }
+
+        .coupon-card:hover {
+            transform: translateY(-8px);
+        }
+
+    .coupon-icon {
+        font-size: 42px;
+        margin-bottom: 15px;
+        color: #ff3d3d;
+    }
+
+    .coupon-code {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+    }
+
+    .discount-text {
+        color: #198754;
+        font-weight: 700;
+    }
+
+    .expiry-text {
+        color: #777;
+        font-size: 14px;
+    }
+
+    .best-card {
+        border: 2px solid #198754;
+    }
+
+    .best-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #198754;
+        color: white;
+        padding: 6px 16px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .applied-tag {
+        background: #e8fff0;
+        color: #198754;
+        display: inline-block;
+        padding: 8px 18px;
+        border-radius: 30px;
+        font-weight: 600;
+    }
+
+    /* EXPIRED CARD STYLE */
+
+    .expired-card {
+        opacity: .75;
+        filter: grayscale(.4);
+    }
+
+    .expired-overlay {
+        position: absolute;
+        top: 18px;
+        right: -30px;
+        background: crimson;
+        color: white;
+        padding: 8px 40px;
+        transform: rotate(40deg);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    /* ==========================
+           RESPONSIVE
+        ========================== */
+
+    @@media(max-width:992px) {
+        /* 2 cards per row */
+        .col-lg-4 {
+            width: 50%;
+        }
+    }
+
+    @@media(max-width:768px) {
+
+        .scroll-btn {
+            display: none;
+        }
+
+        .coupon-slide-item {
+            min-width: 280px;
+        }
+
+        .expired-coupons-scroll {
+            max-height: none;
+        }
+        /* 1 card per row */
+        .col-lg-4,
+        .col-md-6 {
+            width: 100%;
+        }
+    }
+
+</style>
+
+@section Scripts {
+
+    <script>
+
+        function scrollCoupons(direction) {
+
+            const container =
+                document.getElementById(
+                    "availableCouponsScroll");
+
+            const scrollAmount = 380;
+
+            if (direction === "left") {
+
+                container.scrollBy({
+                    left: -scrollAmount,
+                    behavior: "smooth"
+                });
+
+            } else {
+
+                container.scrollBy({
+                    left: scrollAmount,
+                    behavior: "smooth"
+                });
+            }
+        }
+
+    </script>
+
+}
+

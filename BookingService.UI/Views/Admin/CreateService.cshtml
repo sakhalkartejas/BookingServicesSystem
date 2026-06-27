@@ -1,0 +1,233 @@
+﻿@model BookingService.Models.ViewModels.ServiceViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3 class="fw-bold">
+
+            Add Service
+
+        </h3>
+
+        <a asp-controller="Admin"
+               asp-action="Services"
+               class="btn btn-outline-secondary rounded-pill px-4">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+    <!-- FORM CARD -->
+
+    <div class="table-card p-4">
+
+        <form method="post"
+              enctype="multipart/form-data">
+
+            <!-- VALIDATION SUMMARY -->
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <!-- CATEGORY -->
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+
+                    Select Category
+
+                </label>
+
+                <select asp-for="CategoryId"
+                        asp-items="ViewBag.Categories"
+                        class="form-select">
+
+                    <option value="">
+
+                        -- Select Category --
+
+                    </option>
+
+                </select>
+
+                <span asp-validation-for="CategoryId"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- SERVICE NAME -->
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+
+                    Service Name
+
+                </label>
+
+                <input asp-for="ServiceName"
+                       class="form-control"
+                       placeholder="Enter service name" />
+
+                <span asp-validation-for="ServiceName"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- DESCRIPTION -->
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+
+                    Description
+
+                </label>
+
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"
+                              placeholder="Enter service description">
+                </textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <!-- PRICE -->
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-semibold">
+
+                        Price
+
+                    </label>
+
+                    <input asp-for="Price"
+                           type="number"
+                           min="1"
+                           step="0.01"
+                           class="form-control"
+                           placeholder="Enter price" />
+
+                    <span asp-validation-for="Price"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <!-- IMAGE -->
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-semibold">
+
+                        Upload Image
+
+                    </label>
+
+                    <input type="file"
+                           name="ImageFile"
+                           class="form-control" />
+
+                </div>
+
+                <!-- STATUS -->
+
+                <div class="mb-4 form-check">
+
+                    <input asp-for="IsActive"
+                           type="checkbox"
+                           class="form-check-input"
+                           id="IsActive" />
+
+                    <label for="IsActive"
+                           class="form-check-label">
+
+                        Is Active
+
+                    </label>
+
+                </div>
+
+                <!-- BUTTON -->
+
+                <button type="submit"
+                        class="btn btn-primary px-4">
+
+                    <i class="fa-solid"></i>
+
+                    Save Service
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    @section Scripts {
+
+        @{
+            await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        }
+
+        @{
+            var _err = TempData["Error"] != null
+                ? System.Text.Json.JsonSerializer.Serialize(TempData["Error"]?.ToString() ?? "")
+                : null;
+        }
+
+        @if (_err != null)
+        {
+            <script>
+                (function () {
+                    var msg = @Html.Raw(_err);
+
+                    function showError() {
+                        if (window.Swal) {
+                            Swal.fire({ icon: 'error', title: 'Error', text: msg });
+                            return;
+                        }
+
+                        var tries = 0;
+                        var id = setInterval(function () {
+                            tries++;
+                            if (window.Swal) {
+                                Swal.fire({ icon: 'error', title: 'Error', text: msg });
+                                clearInterval(id);
+                            } else if (tries > 20) {
+                                alert(msg);
+                                clearInterval(id);
+                            }
+                        }, 100);
+                    }
+
+                    if (document.readyState === 'loading')
+                        document.addEventListener('DOMContentLoaded', showError);
+                    else
+                        showError();
+                })();
+            </script>
+        }
+
+    }

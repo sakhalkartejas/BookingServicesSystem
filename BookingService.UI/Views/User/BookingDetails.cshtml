@@ -1,0 +1,454 @@
+﻿@model BookingService.Models.ViewModels.BookingDetailsViewModel
+
+@{
+    ViewData["Title"] = "Booking Details";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<section class="py-4">
+
+    <div class="page-container">
+
+        <!-- HEADER -->
+        <div class="content-card mb-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        Booking Details
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        Booking #@Model.BookingId
+                    </p>
+                </div>
+
+                <a asp-controller="User"
+                       asp-action="Bookings"
+                       class="btn btn-outline-dark rounded-pill px-4">
+
+                    <i class="fa-solid fa-arrow-left me-2"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- LEFT -->
+            <div class="col-lg-8">
+
+                <!-- SERVICE INFO -->
+                <div class="content-card mb-4">
+
+                    <h4 class="fw-bold mb-4">
+                        Service Information
+                    </h4>
+
+                    <div class="row g-4 align-items-center">
+
+                        <div class="col-md-4">
+
+                            <img src="~/ServiceImages/@Model.ServiceImage"
+                                 class="img-fluid rounded-4 shadow-sm w-100"
+                                 style="height:250px;object-fit:cover;" />
+
+                        </div>
+
+                        <div class="col-md-8">
+
+                            <h3 class="fw-bold">@Model.ServiceName</h3>
+
+                            <hr />
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    <strong>Date:</strong>
+                                    @(Model.ServiceDate?.ToString("dd MMM yyyy"))
+                                </div>
+
+                                <div class="col-md-6">
+                                    <strong>Time:</strong>
+                                    @{
+                                        string displayTime = Model.ServiceTime ?? "-";
+                                        // Try parse as TimeSpan (e.g., "13:30") or DateTime
+                                        if (!string.IsNullOrWhiteSpace(Model.ServiceTime))
+                                        {
+                                            if (TimeSpan.TryParse(Model.ServiceTime, out var ts))
+                                            {
+                                                // use today's date with the time to format with AM/PM
+                                                var dt = DateTime.Today.Add(ts);
+                                                displayTime = dt.ToString("h:mm tt");
+                                            }
+                                            else if (DateTime.TryParse(Model.ServiceTime, out var dt2))
+                                            {
+                                                displayTime = dt2.ToString("h:mm tt");
+                                            }
+                                        }
+
+                                        @displayTime
+                                    }
+                                </div>
+
+                                <div class="col-md-6">
+                                    <strong>Amount:</strong>
+                                    ₹@Model.TotalAmount
+                                    @if (!string.IsNullOrEmpty(Model.AppliedCouponCode) && Model.DiscountPercent.HasValue && Model.DiscountPercent > 0)
+                                    {
+                                        var p = Model.DiscountPercent.Value;
+                                        decimal final = Model.TotalAmount ?? 0;
+                                        decimal original = p < 100 ? Math.Round(final / (1 - (p / 100m)), 2) : final;
+                                        var saved = Math.Round(original - final, 2);
+
+                                        <div class="mt-2">
+                                            <span class="badge bg-success">Coupon: @Model.AppliedCouponCode (@p% off)</span>
+                                            <div class="small text-muted mt-1">You saved ₹@saved</div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="col-md-6">
+                                    <strong>Address:</strong>
+                                    @Model.BookingAddress
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- TIMELINE -->
+                <div class="content-card">
+
+                    <h4 class="fw-bold mb-4">Booking Timeline</h4>
+
+                    @{
+                        // normalize status key
+                        var currentStatus = (Model.BookingStatus ?? "").Replace(" ", "");
+
+                        var steps = new[] {
+                            new { Key = "Created", Title = "Booking Confirm", Desc = "Booking placed by customer" },
+                            new { Key = "Accepted", Title = "Booking Accepted", Desc = "Provider accepted request" },
+                            new { Key = "InProgress", Title = "Service Started", Desc = "Work is in progress" },
+                            new { Key = "WaitingForCustomerConfirmation", Title = "Waiting for Customer Confirmation", Desc = "Customer must confirm completion" },
+                            new { Key = "Completed", Title = "Completed", Desc = "Service successfully finished" },
+                            new { Key = "Paid", Title = "Payment Received", Desc = "Payment transferred to provider" }
+                        };
+
+                        // map some alternative statuses to canonical keys
+                        string Normalize(string s)
+                        {
+                            if (string.IsNullOrWhiteSpace(s)) return "";
+                            s = s.Replace(" ", "");
+                                return s switch
+                            {
+                                var x when x.Equals("ProviderNear", StringComparison.OrdinalIgnoreCase) => "InProgress",
+                                var x when x.Equals("ServiceCompleted", StringComparison.OrdinalIgnoreCase) => "WaitingForCustomerConfirmation",
+                                var x when x.Equals("ServiceConfirmedByUser", StringComparison.OrdinalIgnoreCase) => "Completed",
+                                var x when x.Equals("Confirmed", StringComparison.OrdinalIgnoreCase) => "Accepted",
+                                var x when x.Equals("Pending", StringComparison.OrdinalIgnoreCase) => "Created",
+                                _ => s
+                            };
+                        }
+
+                        var normStatus = Normalize(currentStatus);
+
+                        // find active index
+                        var activeIndex = -1;
+                        for (int i = 0; i < steps.Length; i++)
+                        {
+                            if (string.Equals(steps[i].Key, normStatus, StringComparison.OrdinalIgnoreCase))
+                            {
+                                activeIndex = i;
+                                break;
+                            }
+                        }
+
+                        // if we couldn't map the current status to a known step,
+                        // visually mark the initial "Booking Confirm" step as completed (green)
+                        var noMatch = activeIndex == -1;
+                    }
+
+                    <div class="timeline-steps">
+                        @for (int i = 0; i < steps.Length; i++)
+                        {
+                            var step = steps[i];
+                            string state = "pending";
+
+                            // when there is no mapped status, mark first step as completed (green)
+                            if (noMatch && i == 0)
+                            {
+                                state = "completed";
+                            }
+                            else if (i < activeIndex)
+                            {
+                                state = "completed";
+                            }
+                            else if (i == activeIndex)
+                            {
+                                state = "active";
+                            }
+
+                            <div class="step d-flex align-items-start mb-4">
+                                <div class="step-indicator me-3">
+                                    <span class="dot @state"></span>
+                                </div>
+                                <div class="step-body">
+                                    <h6 class="fw-bold mb-1">@step.Title</h6>
+                                    <div class="text-muted">@step.Desc</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <style>
+                        .timeline-steps { padding-top: 6px; }
+                        .step-indicator { width: 28px; flex: 0 0 28px; }
+                        .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #d0d7de; background: #fff; }
+                        .dot.completed { background: #198754; border-color: #198754; }
+                        .dot.active { background: radial-gradient(circle at 30% 30%, #1e90ff, #1e90ff 40%, #1e90ff 41%); box-shadow: 0 0 0 4px rgba(30,144,255,0.08); }
+                        .dot.pending { background: #e9ecef; border-color: #e9ecef; }
+                        .step-body h6 { margin: 0; }
+                    </style>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT -->
+            <div class="col-lg-4">
+
+                <!-- STATUS -->
+                <div class="content-card mb-4">
+
+                    <h4 class="fw-bold mb-3">Status</h4>
+
+                    <div class="text-center">
+
+                        @switch (Model.BookingStatus)
+                        {
+                            case "Pending":
+                                <span class="badge bg-warning text-dark px-4 py-3 rounded-pill">Pending</span>
+                                break;
+
+                            case "Accepted":
+                                <span class="badge bg-primary px-4 py-3 rounded-pill">Accepted</span>
+                                break;
+
+                            case "InProgress":
+                                <span class="badge bg-info px-4 py-3 rounded-pill">In Progress</span>
+                                break;
+
+                            case "ProviderNear":
+                                <span class="badge bg-warning px-4 py-3 rounded-pill">Provider Near</span>
+                                break;
+
+                            case "ServiceCompleted":
+                                <span class="badge bg-success px-4 py-3 rounded-pill">Completed</span>
+                                break;
+
+                            case "ServiceConfirmedByUser":
+                                <span class="badge bg-success px-4 py-3 rounded-pill">Verified</span>
+                                break;
+
+                            case "Cancelled":
+                                <span class="badge bg-danger px-4 py-3 rounded-pill">Cancelled</span>
+                                break;
+
+                            default:
+                                <span class="badge bg-secondary px-4 py-3 rounded-pill">
+                                    @Model.BookingStatus
+                                </span>
+                                break;
+                        }
+
+                    </div>
+
+                </div>
+
+                <!-- PROVIDER -->
+                <div class="content-card mb-4">
+
+                    <h4 class="fw-bold mb-3">Provider</h4>
+
+                    <p><strong>Name:</strong><br />@Model.ProviderName</p>
+
+                    <p><strong>Phone:</strong><br />@Model.ProviderPhone</p>
+
+                </div>
+
+                <!-- PAYMENT -->
+                <div class="content-card mb-4">
+
+                    <h4 class="fw-bold mb-3">Payment</h4>
+
+                    <p><strong>Status:</strong><br />@Model.PaymentStatus</p>
+
+                    @* <p><strong>Transaction:</strong><br />@Model.TransactionId</p> *@
+
+                </div>
+
+                <!-- OTP -->
+                <div class="content-card mb-4">
+
+                    <h4 class="fw-bold mb-3">
+                        <i class="fa-solid fa-shield-halved me-2"></i>OTP Verification
+                    </h4>
+
+                    @if (Model.IsOtpVerified == true)
+                    {
+                        <div class="alert alert-success d-flex align-items-center mb-0" role="alert">
+                            <i class="fa-solid fa-check-circle me-2 fs-5"></i>
+                            <div>
+                                <strong>Verified</strong>
+                                <p class="mb-0 small mt-1">Your OTP has been successfully verified.</p>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning d-flex align-items-center mb-0" role="alert">
+                            <i class="fa-solid fa-hourglass-half me-2 fs-5"></i>
+                            <div>
+                                <strong>Pending Verification</strong>
+                                <p class="mb-0 small mt-1">Please verify your OTP to proceed with the booking.</p>
+                                         </div>
+                                     </div>
+                                 }
+
+                            </div>
+
+                <!-- ACTIONS -->
+                <div class="content-card">
+
+                    <h4 class="fw-bold mb-3">Actions</h4>
+
+                    <div class="d-grid gap-2">
+
+                        <!-- CHAT -->
+                        @if (Model.BookingStatus == "Accepted"
+                                                                           || Model.BookingStatus == "InProgress"
+                                                                           || Model.BookingStatus == "ProviderNear")
+                        {
+                            <a href="/User/Chat/@Model.BookingId"
+                                   class="btn btn-primary rounded-pill">
+                                Chat With Provider
+                            </a>
+                        }
+
+                        <!-- SERVICE COMPLETED -> USER CONFIRM -->
+                        @if (Model.BookingStatus == "ServiceCompleted")
+                        {
+                            <form method="post" action="/User/ConfirmServiceCompleted">
+                                <input type="hidden" name="bookingId" value="@Model.BookingId" />
+
+                                <button type="submit" class="btn btn-warning rounded-pill">
+                                    Confirm Service Done
+                                </button>
+                            </form>
+                        }
+
+                        <!-- PAYMENT -->
+                        @if (Model.BookingStatus == "ServiceConfirmedByUser")
+                        {
+                            <a href="/User/PayNow/@Model.BookingId"
+                                   class="btn btn-success rounded-pill">
+                                Pay Now
+                            </a>
+                        }
+
+                        <!-- REVIEW -->
+                        @if (Model.BookingStatus == "ServiceConfirmedByUser")
+                        {
+                            <a href="/User/AddReview/@Model.BookingId"
+                                   class="btn btn-outline-warning rounded-pill">
+                                Give Review
+                            </a>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<style>
+    .timeline-item {
+        position: relative;
+        padding-left: 35px;
+        margin-bottom: 25px;
+    }
+
+    .timeline-dot {
+        width: 14px;
+        height: 14px;
+        background: #0d6efd;
+        border-radius: 50%;
+        position: absolute;
+        left: 0;
+        top: 6px;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 18px;
+        width: 2px;
+        height: 100%;
+        background: #ddd;
+    }
+</style>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).on('click', '.cancel-btn', function () {
+
+        let id = $(this).data('id');
+
+        Swal.fire({
+        title: 'Cancel Booking?',
+        text: 'This action cannot be undone.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        }).then((r) => {
+        if (r.isConfirmed) {
+        window.location.href = '/User/CancelBooking/' + id;
+        }
+        });
+
+        });
+    </script>
+
+    @if (TempData["Success"] != null)
+    {
+        <script>
+            Swal.fire('Success', '@TempData["Success"]', 'success');
+        </script>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            Swal.fire('Error', '@TempData["Error"]', 'error');
+        </script>
+    }
+
+}

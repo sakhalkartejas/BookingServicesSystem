@@ -1,0 +1,267 @@
+﻿body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f8f9fa;
+}
+
+/* Sticky footer layout for provider pages */
+html, body {
+    height: 100%;
+    min-height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+footer {
+    flex-shrink: 0;
+    margin-top: auto;
+}
+
+/* LOGO */
+.logo-img {
+    height: 42px;
+}
+
+/* NAVBAR */
+.provider-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+}
+
+.provider-name {
+    font-size: 14px;
+    padding: 8px 14px;
+    background: #fff;
+    font-weight: 600;
+}
+
+/* NOTIFICATION */
+.notification-btn {
+    border: none;
+    background: transparent;
+}
+
+    .notification-btn i {
+        color: #333;
+        transition: 0.3s;
+    }
+
+    .notification-btn:hover i {
+        color: #ff7a18;
+    }
+
+/* LOGOUT */
+.logout-btn {
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #dc3545, #ff6b6b);
+    border: none;
+    color: white;
+    transition: 0.3s;
+}
+
+.logout-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(220,53,69,.4);
+        color:black;
+}
+
+/* MENU */
+.menu-btn i {
+    color: #333;
+    transition: .3s;
+}
+
+    .menu-btn i:hover {
+        color: #ff7a18;
+    }
+
+/* SIDEBAR */
+.offcanvas {
+    border-radius: 12px 0 0 12px;
+}
+
+.list-group-item {
+    border: none;
+    background: transparent;
+}
+
+    .list-group-item a {
+        text-decoration: none;
+        color: #333;
+        font-weight: 500;
+        display: block;
+        padding: 10px 0;
+        transition: .3s;
+    }
+
+        .list-group-item a:hover {
+            color: #ff7a18;
+            padding-left: 8px;
+        }
+
+/* FOOTER */
+footer {
+    background: #111;
+    color: white;
+    padding: 40px 0 10px;
+    margin-top: 40px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px) {
+
+    .provider-title {
+        display: none;
+    }
+
+    .provider-name {
+        display: none;
+    }
+
+    .logout-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+}
+
+/* ================= DASHBOARD ================= */
+
+.provider-dashboard {
+    min-height: 100vh;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.dashboard-date {
+    background: white;
+    padding: 10px 20px;
+    border-radius: 50px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.08);
+    font-weight: 600;
+}
+
+.provider-card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: .3s;
+}
+
+    .provider-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .provider-card span {
+        color: gray;
+        font-size: 14px;
+    }
+
+    .provider-card h3 {
+        font-weight: 700;
+        margin-top: 10px;
+    }
+
+.card-icon {
+    font-size: 45px;
+    color: #ff7a18;
+}
+
+.dashboard-box {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.08);
+}
+
+.quick-action-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #ff7a18, #ff9f43);
+    color: white;
+    border-radius: 15px;
+    padding: 18px;
+    text-align: center;
+    display: block;
+    text-decoration: none;
+    font-weight: 600;
+    transition: .3s;
+}
+
+    .quick-action-btn:hover {
+        transform: translateY(-3px);
+        color: white;
+    }
+
+    .quick-action-btn i {
+        display: block;
+        font-size: 25px;
+        margin-bottom: 10px;
+    }
+
+.review-box {
+    border-bottom: 1px solid #eee;
+    padding: 14px 0;
+}
+
+    .review-box:last-child {
+        border-bottom: none;
+    }
+
+.table thead {
+    background: #fff3eb;
+}
+
+.table th {
+    color: #333;
+}
+
+@media(max-width:768px) {
+
+    .dashboard-header {
+        gap: 15px;
+    }
+
+    .provider-card {
+        padding: 20px;
+    }
+
+    .dashboard-box {
+        margin-bottom: 20px;
+    }
+}
+
+.bg-purple {
+    background: #6f42c1;
+}
+
+.history-card .card {
+    transition: 0.2s ease;
+}
+
+    .history-card .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+.filter-btn.active {
+    background: #000;
+    color: #fff;
+}

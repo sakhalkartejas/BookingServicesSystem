@@ -1,0 +1,163 @@
+﻿@model BookingService.Models.ViewModels.CategoryViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- TOP HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3 class="fw-bold">
+
+            Add Category
+
+        </h3>
+
+        <!-- BACK BUTTON -->
+
+        <a asp-controller="Admin"
+               asp-action="Categories"
+               class="btn btn-outline-secondary rounded-pill px-4">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+    <!-- CARD -->
+
+    <div class="table-card p-4">
+
+        <form method="post"
+              enctype="multipart/form-data">
+
+            <!-- VALIDATION SUMMARY -->
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <!-- CATEGORY NAME -->
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+
+                    Category Name
+
+                </label>
+
+                <input asp-for="CategoryName"
+                       class="form-control"
+                       placeholder="Enter category name" />
+
+                <span asp-validation-for="CategoryName"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- IMAGE -->
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+
+                    Upload Image
+
+                </label>
+
+                <input type="file"
+                       name="ImageFile"
+                       class="form-control" />
+
+            </div>
+
+            <!-- STATUS -->
+
+            <div class="mb-4 form-check">
+
+                <input asp-for="IsActive"
+                       type="checkbox"
+                       class="form-check-input"
+                       id="IsActive" />
+
+                <label for="IsActive"
+                       class="form-check-label">
+
+                    Is Active
+
+                </label>
+
+            </div>
+
+            <!-- BUTTON -->
+
+            <button type="submit"
+                    class="btn btn-primary px-4">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Category
+
+            </button>
+
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+@{
+    var _err = TempData["Error"] != null
+        ? System.Text.Json.JsonSerializer.Serialize(TempData["Error"]?.ToString() ?? "")
+        : null;
+}
+
+@if (_err != null)
+{
+    <script>
+        (function () {
+            var msg = @Html.Raw(_err);
+
+            function showError() {
+                if (window.Swal) {
+                    Swal.fire({ icon: 'error', title: 'Error', text: msg });
+                    return;
+                }
+
+                var tries = 0;
+                var id = setInterval(function () {
+                    tries++;
+                    if (window.Swal) {
+                        Swal.fire({ icon: 'error', title: 'Error', text: msg });
+                        clearInterval(id);
+                    } else if (tries > 20) {
+                        // fallback
+                        alert(msg);
+                        clearInterval(id);
+                    }
+                }, 100);
+            }
+
+            if (document.readyState === 'loading')
+                document.addEventListener('DOMContentLoaded', showError);
+            else
+                showError();
+        })();
+    </script>
+}
+
+}

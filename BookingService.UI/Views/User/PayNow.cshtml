@@ -1,0 +1,245 @@
+﻿@model BookingService.Models.ViewModels.PayNowViewModel
+
+@{
+    ViewData["Title"] = "Pay Now";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<section class="py-4">
+
+    <div class="page-container">
+
+        <!-- HEADER -->
+        <div class="content-card mb-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h2 class="fw-bold mb-1">Complete Payment</h2>
+                    <p class="text-muted mb-0">Review booking details and complete payment</p>
+                </div>
+
+                <a href="/User/Bookings"
+                       class="btn btn-outline-dark rounded-pill px-4">
+                    <i class="fa-solid fa-arrow-left me-2"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- LEFT SIDE -->
+            <div class="col-lg-8">
+
+                <div class="content-card h-100">
+
+                    <div class="d-flex align-items-center mb-4">
+
+                        <div class="payment-icon">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                        </div>
+
+                        <div class="ms-3">
+                            <h4 class="fw-bold mb-1">Booking Details</h4>
+                            <p class="text-muted mb-0">Verify your service information</p>
+                        </div>
+
+                    </div>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <div class="payment-info-box">
+                                <span class="payment-label">Booking ID</span>
+                                <h6 class="fw-bold mb-0">#@Model.BookingId</h6>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="payment-info-box">
+                                <span class="payment-label">Service Name</span>
+                                <h6 class="fw-bold mb-0">@Model.ServiceName</h6>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="payment-info-box">
+                                <span class="payment-label">Provider</span>
+                                <h6 class="fw-bold mb-0">@Model.ProviderName</h6>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="payment-info-box">
+                                <span class="payment-label">Service Date</span>
+                                <h6 class="fw-bold mb-0">
+                                    @(Model.ServiceDate.HasValue
+                                        ? Model.ServiceDate.Value.ToString("dd MMM yyyy")
+                                        : "Not Set")
+                                </h6>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="payment-info-box">
+                                <span class="payment-label">Service Time</span>
+                                <h6 class="fw-bold mb-0">
+                                    @{ 
+                                        string displayTime = "Not Set";
+                                        if (!string.IsNullOrWhiteSpace(Model.ServiceTime))
+                                        {
+                                            if (TimeSpan.TryParse(Model.ServiceTime, out var ts))
+                                            {
+                                                var dt = DateTime.Today.Add(ts);
+                                                displayTime = dt.ToString("h:mm tt");
+                                            }
+                                            else if (DateTime.TryParse(Model.ServiceTime, out var dt2))
+                                            {
+                                                displayTime = dt2.ToString("h:mm tt");
+                                            }
+                                            else
+                                            {
+                                                displayTime = Model.ServiceTime;
+                                            }
+                                        }
+
+                                        @displayTime
+                                    }
+                                </h6>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="payment-info-box">
+                                <span class="payment-label">Address</span>
+                                <h6 class="fw-bold mb-0">@Model.Address</h6>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="col-lg-4">
+
+                <div class="content-card payment-summary-card">
+
+                    <h4 class="fw-bold mb-4">Payment Summary</h4>
+
+                    <form asp-action="PayNow" method="post">
+
+                        <input asp-for="BookingId" type="hidden" />
+                        <input asp-for="Amount" type="hidden" />
+
+                        <div class="summary-box mb-4">
+
+                            <div class="d-flex justify-content-between mb-3">
+
+                                <span class="text-muted">Service Charge</span>
+
+                                <strong>₹@Model.Amount</strong>
+
+                            </div>
+
+                            <hr />
+
+                            <div class="d-flex justify-content-between">
+
+                                <h5 class="fw-bold mb-0">Total</h5>
+
+                                <h4 class="fw-bold text-success mb-0">
+                                    ₹@Model.Amount
+                                </h4>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label class="form-label fw-semibold">
+                                Payment Method
+                            </label>
+
+                            <select asp-for="PaymentMethod"
+                                    class="form-select rounded-4 py-3"
+                                    required>
+
+                                <option value="">Select Payment Method</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Card">Debit / Credit Card</option>
+                                <option value="Cash">Cash On Service</option>
+
+                            </select>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success rounded-pill w-100 py-3 fw-semibold">
+
+                            <i class="fa-solid fa-credit-card me-2"></i>
+                            Pay ₹@Model.Amount
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<style>
+
+    .payment-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 20px;
+        background: #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+    }
+
+    .payment-info-box {
+        background: #f9fafb;
+        border-radius: 18px;
+        padding: 20px;
+        transition: 0.3s;
+    }
+
+        .payment-info-box:hover {
+            transform: translateY(-3px);
+        }
+
+    .payment-label {
+        color: #6c757d;
+        font-size: 14px;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .payment-summary-card {
+        position: sticky;
+        top: 100px;
+    }
+
+    .summary-box {
+        background: #f8f9fa;
+        border-radius: 20px;
+        padding: 25px;
+    }
+
+</style>

@@ -1,0 +1,206 @@
+﻿@model BookingService.Models.ViewModels.ProviderAttendanceViewModel
+
+@{
+    ViewData["Title"] = "Attendance";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+<div class="container py-4">
+
+    <h3 class="fw-bold mb-4">Attendance System</h3>
+
+    <!-- SUMMARY CARD -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="att-card present">
+                <h6>Present Days</h6>
+                <h2>@Model.PresentDays</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="att-card absent">
+                <h6>Absent Days</h6>
+                <h2>@Model.AbsentDays</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="att-card percent">
+                <h6>Attendance %</h6>
+                <h2>@Model.AttendancePercentage%</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="att-card active">
+                <h6>Last Active</h6>
+                <h2>
+                    @(Model.LastActiveTime.HasValue
+                        ? Model.LastActiveTime.Value.ToString("dd MMM HH:mm")
+                        : "N/A")
+                </h2>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CHECK IN / CHECK OUT -->
+    <div class="card shadow-sm border-0 p-4 mb-4 text-center">
+
+        <h5 class="mb-3">Today's Attendance</h5>
+
+        <div class="d-flex justify-content-center gap-3">
+
+            <button id="checkInBtn" class="btn btn-success px-4">
+                Check In
+            </button>
+
+            <button id="checkOutBtn" class="btn btn-danger px-4">
+                Check Out
+            </button>
+
+        </div>
+
+        <div class="mt-3 text-muted small" id="statusText">
+            Mark your attendance for today
+        </div>
+
+    </div>
+
+    <!-- ATTENDANCE HISTORY (UI ONLY) -->
+    <div class="card shadow-sm border-0 p-4">
+
+        <h5 class="mb-3">Recent Attendance</h5>
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Today</td>
+                    <td>09:00 AM</td>
+                    <td>06:00 PM</td>
+                    <td><span class="badge bg-success">Present</span></td>
+                </tr>
+
+                <tr>
+                    <td>Yesterday</td>
+                    <td>09:10 AM</td>
+                    <td>05:45 PM</td>
+                    <td><span class="badge bg-success">Present</span></td>
+                </tr>
+
+                <tr>
+                    <td>2 Days Ago</td>
+                    <td>--</td>
+                    <td>--</td>
+                    <td><span class="badge bg-danger">Absent</span></td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- CSS -->
+<style>
+
+.att-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    transition: 0.3s ease;
+}
+
+.att-card:hover {
+    transform: translateY(-3px);
+}
+
+.att-card h6 {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 8px;
+}
+
+.att-card h2 {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.att-card.present h2 { color: #28a745; }
+.att-card.absent h2 { color: #dc3545; }
+.att-card.percent h2 { color: #007bff; }
+.att-card.active h2 { color: #6f42c1; }
+
+/* Buttons */
+#checkInBtn, #checkOutBtn {
+    border-radius: 30px;
+    font-weight: 600;
+    padding: 10px 25px;
+    transition: 0.3s;
+}
+
+#checkInBtn:hover {
+    background: #218838;
+}
+
+#checkOutBtn:hover {
+    background: #c82333;
+}
+
+/* Table */
+table thead {
+    background: #f8f9fa;
+}
+
+table tbody tr:hover {
+    background: #f1f3f5;
+    transition: 0.2s;
+}
+
+</style>
+
+<!-- AJAX (ready for backend) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+    $("#checkInBtn").click(function () {
+
+        $.post('/Provider/CheckIn', {}, function (res) {
+
+            if (res.success) {
+                $("#statusText").text("Checked In Successfully");
+            }
+
+        });
+
+    });
+
+    $("#checkOutBtn").click(function () {
+
+        $.post('/Provider/CheckOut', {}, function (res) {
+
+            if (res.success) {
+                $("#statusText").text("Checked Out Successfully");
+            }
+
+        });
+
+    });
+
+</script>

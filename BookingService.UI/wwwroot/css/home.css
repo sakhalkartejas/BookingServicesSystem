@@ -1,0 +1,254 @@
+﻿html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #f5f6fa;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* ===================================
+   GLOBAL LAYOUT
+=================================== */
+
+section {
+    padding: 45px 0;
+}
+
+.page-container {
+    max-width: 1300px;
+    margin: auto;
+    padding: 0 20px;
+}
+
+.content-card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 35px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+}
+
+/* ===================================
+   TITLES
+=================================== */
+
+.section-title {
+    font-size: 38px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #111827;
+}
+
+.section-subtitle {
+    color: #6b7280;
+    font-size: 16px;
+    margin-bottom: 0;
+}
+
+/* ===================================
+   CAROUSEL
+=================================== */
+
+.carousel-inner {
+    border-radius: 24px;
+    /* Add subtle elevation shadow to the carousel */
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+}
+
+.slider-img {
+    height: 550px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.carousel-caption {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+}
+
+    .carousel-caption h1 {
+        font-size: 52px;
+        font-weight: 700;
+        color:#000000;
+        margin-bottom: 15px;
+    }
+
+    .carousel-caption p {
+        font-size: 20px;
+        color: #000000;
+        margin-bottom: 25px;
+    }
+
+    .carousel-caption .btn {
+        border-radius: 50px;
+        padding: 14px 34px;
+        font-weight: 600;
+    }
+
+/* ===================================
+   SERVICES
+=================================== */
+
+.service-card {
+    border: none;
+    border-radius: 24px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+    background: #fff;
+}
+
+    .service-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+    }
+
+.service-img {
+    height: 230px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.service-card .card-body {
+    padding: 24px;
+}
+
+.service-card h5 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+/* ===================================
+   WHY SECTION
+=================================== */
+
+.why-box {
+    background: #c0d7ef;
+    border-radius: 22px;
+    padding: 35px 20px;
+    height: 100%;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+}
+
+    .why-box:hover {
+        transform: translateY(-6px);
+    }
+
+    .why-box h5 {
+        font-weight: 700;
+        margin-top: 15px;
+    }
+
+    .why-box p {
+        color: #6b7280;
+        margin-bottom: 0;
+    }
+
+.why-icon {
+    font-size: 48px;
+}
+
+/* ===================================
+   STATS
+=================================== */
+
+.stat-box {
+    background: #ffdba4;
+    border-radius: 22px;
+    padding: 35px;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.stat-box:hover {
+    transform: translateY(-6px);
+}
+
+    .stat-box h2 {
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .stat-box p {
+        color: #6b7280;
+        margin: 0;
+    }
+
+/* ===================================
+   ABOUT
+=================================== */
+
+.about-img {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+    border-radius: 24px;
+}
+
+/* ===================================
+   BUTTONS
+=================================== */
+
+.btn-rounded {
+    border-radius: 50px;
+    padding: 12px 28px;
+}
+
+/* ===================================
+   RESPONSIVE
+=================================== */
+
+@media (max-width: 992px) {
+
+    .slider-img {
+        height: 420px;
+    }
+
+    .carousel-caption h1 {
+        font-size: 38px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    section {
+        padding: 30px 0;
+    }
+
+    .content-card {
+        padding: 25px;
+        border-radius: 18px;
+    }
+
+    .slider-img {
+        height: 320px;
+    }
+
+    .carousel-caption h1 {
+        font-size: 28px;
+    }
+
+    .carousel-caption p {
+        font-size: 15px;
+    }
+
+    .section-title {
+        font-size: 28px;
+    }
+
+    .service-img {
+        height: 200px;
+    }
+
+    .about-img {
+        height: 300px;
+    }
+}

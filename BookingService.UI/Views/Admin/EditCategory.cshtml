@@ -1,0 +1,141 @@
+﻿@model BookingService.Models.ViewModels.CategoryViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3 class="fw-bold">
+
+            Edit Category
+
+        </h3>
+
+        <!-- BACK BUTTON -->
+
+        <a asp-controller="Admin"
+               asp-action="Categories"
+               class="btn btn-outline-secondary rounded-pill px-4">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+    <!-- FORM CARD -->
+
+    <div class="table-card p-4">
+
+        <form method="post"
+              enctype="multipart/form-data">
+
+            <!-- HIDDEN ID -->
+
+            <input asp-for="CategoryId"
+                   type="hidden" />
+
+            <!-- VALIDATION SUMMARY -->
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <!-- CATEGORY NAME -->
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+
+                    Category Name
+
+                </label>
+
+                <input asp-for="CategoryName"
+                       class="form-control"
+                       placeholder="Enter category name" />
+
+                <span asp-validation-for="CategoryName"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- CURRENT IMAGE -->
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+
+                    Current Image
+
+                </label>
+
+                <br />
+
+                @if (!string.IsNullOrEmpty(Model.CategoryImage))
+                {
+                    <img src="~/CategoryImages/@Model.CategoryImage"
+                         width="120"
+                         class="rounded mb-3 border p-1"
+                         alt="Category" />
+                }
+                else
+                {
+                    <span class="text-muted">No Image Uploaded</span>
+                }
+
+                <input type="file"
+                       name="ImageFile"
+                       class="form-control" />
+
+            </div>
+
+            <!-- STATUS -->
+
+            <div class="form-check mb-4">
+
+                <input asp-for="IsActive"
+                       class="form-check-input"
+                       id="IsActive" />
+
+                <label for="IsActive"
+                       class="form-check-label">
+
+                    Is Active
+
+                </label>
+
+            </div>
+
+            <!-- BUTTON -->
+
+            <button type="submit"
+                    class="btn btn-warning px-4">
+
+                <i class="fa-solid fa-pen-to-square"></i>
+
+                Update Category
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+}

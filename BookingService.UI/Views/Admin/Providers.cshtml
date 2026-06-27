@@ -1,0 +1,313 @@
+﻿@model List<BookingService.Models.ViewModels.ProviderViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3 class="fw-bold">Manage Providers</h3>
+
+        <!-- SEARCH -->
+        <input type="text"
+               id="providerSearch"
+               class="form-control w-25"
+               placeholder="Search provider..." />
+
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="table-card p-3 shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Experience</th>
+                        <th>Categories</th>
+                        <th>Rating</th>
+                        <th>Availability</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <!-- IMAGE -->
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.ProfileImage))
+                                    {
+                                        <img src="@(Url.Content("~/ProfileImages/" + item.ProfileImage))"
+                                             width="50"
+                                             height="50"
+                                             style="border-radius:50%;
+                                        object-fit:cover;
+                                        border:2px solid #e5e7eb;" />
+                                    }
+                                    else
+                                    {
+                                        <img src="~/images/no-image.png"
+                                             width="50"
+                                             height="50"
+                                             style="border-radius:50%;
+                                        object-fit:cover;
+                                        border:2px solid #e5e7eb;" />
+                                    }
+                                </td>
+
+                                <!-- NAME -->
+                                <td>
+                                    <span class="fw-semibold text-dark">
+                                        @item.FullName
+                                    </span>
+                                </td>
+
+                                <!-- EMAIL -->
+                                <td>
+                                    @item.Email
+                                </td>
+
+                                <!-- EXPERIENCE -->
+                                <td>
+                                    @item.ExperienceYears Years
+                                </td>
+
+                                <!-- CATEGORIES / SERVICES -->
+                                <td>
+                                    @if (item.Categories != null && item.Categories.Any())
+                                    {
+                                        foreach (var c in item.Categories.Take(2))
+                                        {
+                                            <span class="badge bg-primary me-1">@c.CategoryName</span>
+                                        }
+                                        if (item.Categories.Count > 2)
+                                        {
+                                            <span class="text-muted">+@((item.Categories.Count) - 2) more</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No categories</span>
+                                    }
+                                </td>
+
+                                <!-- RATING -->
+                                <td>
+                                    <span class="badge bg-warning text-dark px-3 py-2">
+                                        ⭐ @item.Rating
+                                    </span>
+                                </td>
+
+                                <!-- AVAILABILITY -->
+                                <td>
+                                    @if (item.IsAvailable)
+                                    {
+                                        <span class="badge bg-success px-3 py-2 rounded-pill">
+                                            Available
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger px-3 py-2 rounded-pill">
+                                            Not Available
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- STATUS -->
+                                <td>
+                                    @if (item.Status == "Active")
+                                    {
+                                        <span class="badge bg-success px-3 py-2 rounded-pill">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger px-3 py-2 rounded-pill">
+                                            Blocked
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- ACTIONS -->
+                                <td>
+                                    <div class="d-flex gap-2 flex-wrap">
+
+                                        <!-- DETAILS -->
+                                        <a asp-controller="Admin"
+                                               asp-action="ProviderDetails"
+                                               asp-route-id="@item.ProviderId"
+                                               class="btn btn-sm btn-primary">
+                                            <i class="fa-solid fa-eye"></i> Details
+                                        </a>
+
+                                        <!-- ATTENDANCE -->
+                                        <a asp-controller="Admin"
+                                               asp-action="ProviderAttendance"
+                                               asp-route-id="@item.ProviderId"
+                                               class="btn btn-sm btn-info text-white">
+                                            <i class="fa-solid fa-calendar-check"></i> Attendance
+                                        </a>
+
+                                       @*  <!-- LOCATION -->
+                                        <a asp-controller="Admin"
+                                               asp-action="ProviderLocation"
+                                               asp-route-id="@item.ProviderId"
+                                               class="btn btn-sm btn-success">
+                                            <i class="fa-solid fa-location-dot"></i> Location
+                                        </a> *@
+
+                                        <!-- BLOCK / UNBLOCK -->
+                                        @if (item.Status == "Active")
+                                        {
+                                            <button type="button"
+                                                    onclick="confirmBlock(@item.ProviderId)"
+                                                    class="btn btn-sm btn-warning">
+                                                <i class="fa-solid fa-ban"></i> Block
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    onclick="confirmUnblock(@item.ProviderId)"
+                                                    class="btn btn-sm btn-dark">
+                                                <i class="fa-solid fa-unlock"></i> Unblock
+                                            </button>
+                                        }
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <h5 class="text-muted">No Providers Found</h5>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SWEET ALERT -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- SEARCH -->
+<script>
+    document.getElementById("providerSearch")
+    .addEventListener("keyup", function () {
+
+    let value = this.value.toLowerCase();
+    let rows = document.querySelectorAll("tbody tr");
+
+    rows.forEach(row => {
+    row.style.display =
+    row.innerText.toLowerCase().includes(value)
+    ? ""
+    : "none";
+    });
+
+    });
+</script>
+
+<!-- BLOCK -->
+<script>
+    function confirmBlock(id) {
+
+    Swal.fire({
+    title: 'Block Provider?',
+    text: "Provider will not access the system!",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#3085d6',
+    confirmButtonText: 'Yes, block'
+    }).then((result) => {
+
+    if (result.isConfirmed) {
+    window.location.href = '/Admin/BlockProvider/' + id;
+    }
+
+    });
+
+    }
+</script>
+
+<!-- UNBLOCK -->
+<script>
+    function confirmUnblock(id) {
+
+    Swal.fire({
+    title: 'Unblock Provider?',
+    text: "Provider access will be restored!",
+    icon: 'success',
+    showCancelButton: true,
+    confirmButtonColor: '#198754',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Yes, unblock'
+    }).then((result) => {
+
+    if (result.isConfirmed) {
+    window.location.href = '/Admin/UnblockProvider/' + id;
+    }
+
+    });
+
+    }
+</script>
+
+<!-- SUCCESS -->
+@if (TempData["success"] != null)
+{
+    <script>
+        Swal.fire({
+        icon: 'success',
+        title: 'Success',
+        text: '@TempData["success"]',
+        showConfirmButton: false,
+        timer: 2000
+        });
+    </script>
+}
+
+<!-- STYLE -->
+<style>
+    .table-hover tbody tr:hover {
+    background-color: #f5f7ff;
+    transition: 0.3s;
+    cursor: pointer;
+    }
+
+    .table-card {
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid #e5e7eb;
+    }
+</style>

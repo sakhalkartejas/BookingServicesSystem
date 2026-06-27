@@ -1,0 +1,502 @@
+﻿
+@model List<BookingService.Models.ViewModels.ProviderBookingRequestViewModel>
+
+@{
+    ViewData["Title"] = "Booking Requests";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold mb-4">
+        Booking Requests
+    </h2>
+
+    <div class="booking-requests-scroll">
+
+        <div class="row g-4">
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="col-12">
+
+                    <div class="alert alert-info rounded-4 shadow-sm">
+                        No booking requests available at the moment.
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                @foreach (var item in Model)
+                {
+                    var s = (item.Status ?? "").Replace(" ", "");
+
+                    <div class="col-xl-4 col-lg-6 col-md-6">
+
+                        <div class="card shadow border-0 h-100 rounded-4 booking-card">
+
+                            <div class="card-body p-4">
+
+                                <!-- SERVICE -->
+                                <h5 class="fw-bold mb-3">
+                                    @item.ServiceName
+                                </h5>
+
+                                <!-- DETAILS -->
+                                <p class="mb-2">
+                                    <strong>Customer:</strong>
+                                    @item.CustomerName
+                                </p>
+
+                                <p class="mb-2">
+                                    <strong>Date:</strong>
+                                    @item.ServiceDate.ToString("dd MMM yyyy")
+                                </p>
+
+                                <p class="mb-2">
+                                    <strong>Time:</strong>
+                                    @{ 
+                                        var rawTime = item.ServiceTime ?? string.Empty;
+                                        var displayTime = rawTime;
+
+                                        if (!string.IsNullOrWhiteSpace(rawTime))
+                                        {
+                                            // Try parse as DateTime first, then TimeSpan, then fallback
+                                            if (DateTime.TryParse(rawTime, out var dt))
+                                            {
+                                                displayTime = dt.ToString("hh:mm tt");
+                                            }
+                                            else if (TimeSpan.TryParse(rawTime, out var ts))
+                                            {
+                                                displayTime = DateTime.Today.Add(ts).ToString("hh:mm tt");
+                                            }
+                                        }
+                                    }
+                                    @displayTime
+                                </p>
+
+                                <p class="mb-2">
+                                    <strong>Amount:</strong>
+                                    ₹@item.Amount
+                                </p>
+
+                                <p class="mb-3">
+                                    <strong>Address:</strong>
+                                    @item.Address
+                                </p>
+
+                                <!-- STATUS -->
+                                <div class="mb-3">
+
+                                    @switch (s)
+                                    {
+                                        case "Pending":
+                                            <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                                                Pending
+                                            </span>
+                                            break;
+
+                                        case "Accepted":
+                                            <span class="badge bg-primary rounded-pill px-3 py-2">
+                                                Accepted
+                                            </span>
+                                            break;
+
+                                        case "InProgress":
+                                            <span class="badge bg-info rounded-pill px-3 py-2">
+                                                In Progress
+                                            </span>
+                                            break;
+
+                                        case "WaitingForCustomerConfirmation":
+                                            <span class="badge bg-purple rounded-pill px-3 py-2">
+                                                Waiting Customer Confirmation
+                                            </span>
+                                            break;
+
+                                        case "Completed":
+                                            <span class="badge bg-success rounded-pill px-3 py-2">
+                                                Completed
+                                            </span>
+                                            break;
+
+                                        case "Dispute":
+                                            <span class="badge bg-danger rounded-pill px-3 py-2">
+                                                Dispute
+                                            </span>
+                                            break;
+
+                                        case "Rejected":
+                                            <span class="badge bg-dark rounded-pill px-3 py-2">
+                                                Rejected
+                                            </span>
+                                            break;
+
+                                        default:
+                                            <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                                @item.Status
+                                            </span>
+                                            break;
+                                    }
+
+                                </div>
+
+                                <!-- VIEW DETAILS -->
+                                <div class="mb-3">
+
+                                    <a href="/Provider/BookingDetails/@item.BookingId"
+                                           class="btn btn-dark rounded-pill w-100">
+
+                                        <i class="bi bi-eye me-1"></i>
+                                        View Details
+
+                                    </a>
+
+                                </div>
+
+                                <!-- ACCEPT / REJECT -->
+                                @if (s == "Pending" || s == "SentToProviders")
+                                {
+                                    <div class="d-flex gap-2 mb-3">
+
+                                        <button class="btn btn-success w-50 rounded-pill"
+                                                onclick="acceptBooking(@item.BookingId)">
+
+                                            <i class="bi bi-check2-circle me-1"></i>
+                                            Accept
+
+                                        </button>
+
+                                        <button class="btn btn-outline-danger w-50 rounded-pill"
+                                                onclick="rejectBooking(@item.BookingId)">
+
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Reject
+
+                                        </button>
+
+                                    </div>
+                                }
+
+                                <!-- START SERVICE -->
+                                @if (s == "Accepted")
+                                {
+                                    <div class="mt-3">
+
+                                        <button class="btn btn-warning w-100 rounded-pill"
+                                                onclick="startService(@item.BookingId)">
+
+                                            Start Service
+
+                                        </button>
+
+                                    </div>
+                                }
+
+                                <!-- IN PROGRESS -->
+                                @if (s == "InProgress")
+                                {
+                                    <div class="mt-3">
+
+                                        <div class="alert alert-warning rounded-4 mb-3">
+                                            Service is currently in progress
+                                        </div>
+
+                                        <button class="btn btn-success w-100 rounded-pill"
+                                                onclick="completeService(@item.BookingId)">
+
+                                            Complete Service
+
+                                        </button>
+
+                                    </div>
+                                }
+
+                                <!-- WAITING -->
+                                @if (s == "WaitingForCustomerConfirmation")
+                                {
+                                    <div class="alert alert-info rounded-4 mt-3">
+
+                                        <strong>
+                                            Waiting for Customer Confirmation
+                                        </strong>
+
+                                        <br />
+
+                                        You marked this service as completed.
+                                        Waiting for customer approval.
+
+                                    </div>
+                                }
+
+                                <!-- COMPLETED -->
+                                @if (s == "Completed")
+                                {
+                                    <div class="mt-3">
+
+                                        <div class="alert alert-success rounded-4 mb-0">
+                                            Service completed successfully.
+                                        </div>
+
+                                    </div>
+                                }
+
+                                <!-- REJECTED -->
+                                @if (s == "Rejected")
+                                {
+                                    <div class="mt-3">
+
+                                        <div class="alert alert-danger rounded-4 mb-0">
+                                            Booking request rejected.
+                                        </div>
+
+                                    </div>
+                                }
+
+                                <!-- DISPUTE -->
+                                @if (s == "Dispute")
+                                {
+                                    <div class="alert alert-danger rounded-4 mt-3">
+
+                                        <strong>
+                                            Customer Reported Issue
+                                        </strong>
+
+                                        <br />
+
+                                        This booking is under admin review.
+
+                                    </div>
+
+                                    <button class="btn btn-dark rounded-pill mt-2"
+                                            onclick="viewComplaint(@item.BookingId)">
+
+                                        View Complaint
+
+                                    </button>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+
+        function startService(bookingId) {
+
+        Swal.fire({
+        title: 'Start Service?',
+        text: 'Are you sure service has started?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Start'
+        }).then((result) => {
+
+        if (!result.isConfirmed) return;
+
+        $.ajax({
+        url: '/Provider/StartService',
+        type: 'POST',
+        data: { bookingId: bookingId },
+
+        success: function (response) {
+
+        if (response && response.success) {
+
+        Swal.fire(
+        'Success',
+        response.message,
+        'success'
+        ).then(() => location.reload());
+
+        } else {
+
+        Swal.fire(
+        'Error',
+        response.message || 'Error occurred',
+        'error'
+        );
+        }
+        }
+        });
+
+        });
+        }
+
+        function completeService(bookingId) {
+
+        Swal.fire({
+        title: 'Complete Service?',
+        text: 'Send completion request to customer?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Complete'
+        }).then((result) => {
+
+        if (!result.isConfirmed) return;
+
+        $.ajax({
+        url: '/Provider/CompleteService',
+        type: 'POST',
+        data: { bookingId: bookingId },
+
+        success: function (response) {
+
+        if (response && response.success) {
+
+        Swal.fire(
+        'Success',
+        response.message,
+        'success'
+        ).then(() => location.reload());
+
+        } else {
+
+        Swal.fire(
+        'Error',
+        response.message || 'Error occurred',
+        'error'
+        );
+        }
+        }
+        });
+
+        });
+        }
+
+        function viewComplaint(bookingId) {
+
+        window.location.href =
+        '/Provider/ComplaintDetails/' + bookingId;
+        }
+
+        function acceptBooking(bookingId) {
+
+        $.post('/Provider/AcceptBooking',
+        { id: bookingId },
+
+        function (res) {
+
+        if (res && res.success) {
+
+        Swal.fire(
+        'Accepted',
+        'Booking accepted',
+        'success'
+        ).then(() => location.reload());
+
+        } else {
+
+        Swal.fire(
+        'Error',
+        res.message || 'Failed to accept',
+        'error'
+        );
+        }
+        });
+        }
+
+        function rejectBooking(bookingId) {
+
+        $.post('/Provider/RejectBooking',
+        { id: bookingId },
+
+        function (res) {
+
+        if (res && res.success) {
+
+        Swal.fire(
+        'Rejected',
+        'Booking rejected',
+        'success'
+        ).then(() => location.reload());
+
+        } else {
+
+        Swal.fire(
+        'Error',
+        res.message || 'Failed to reject',
+        'error'
+        );
+        }
+        });
+        }
+
+    </script>
+}
+
+<style>
+
+    .bg-orange {
+    background-color: orange !important;
+    }
+
+    .bg-purple {
+    background: #6f42c1 !important;
+    color: white !important;
+    }
+
+    /* CARD */
+
+    .booking-card {
+    transition: .35s ease;
+    }
+
+    .booking-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(0,0,0,.12) !important;
+    }
+
+    /* VERTICAL SCROLL */
+
+    .booking-requests-scroll {
+    max-height: 78vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 10px;
+    }
+
+    .booking-requests-scroll::-webkit-scrollbar {
+    width: 10px;
+    }
+
+    .booking-requests-scroll::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 30px;
+    }
+
+    .booking-requests-scroll::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #0d6efd, #6f42c1);
+    border-radius: 30px;
+    }
+
+    .booking-requests-scroll::-webkit-scrollbar-thumb:hover {
+    opacity: .9;
+    }
+
+    @@media(max-width:768px) {
+
+    .booking-requests-scroll {
+    max-height: unset;
+    overflow: visible;
+    padding-right: 0;
+    }
+    }
+
+</style>
+

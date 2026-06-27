@@ -1,0 +1,68 @@
+﻿@using BookingService.Models.ViewModels
+@model ProviderAvailabilityViewModel
+
+@{
+    ViewData["Title"] = "Available";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+<div class="container py-4">
+
+    <h3 class="fw-bold mb-4">Availability Status</h3>
+
+    <!-- STATUS CARD -->
+    <div class="card shadow-sm border-0 p-4 text-center">
+
+        <h5 class="text-muted">Current Status</h5>
+
+        <h2 id="statusText"
+            class="fw-bold mt-2"
+            style="color:@(Model.IsAvailable ? "green" : "red")">
+
+            @(Model.IsAvailable ? " Available" : " Not Available")
+
+        </h2>
+
+        <div class="form-check form-switch d-flex justify-content-center mt-4">
+
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="toggleAvailability"
+            @(Model.IsAvailable ? "checked" : "") />
+
+            <label class="form-check-label ms-2">
+                Toggle Availability
+            </label>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $("#toggleAvailability").change(function () {
+
+    var isAvailable = $(this).is(":checked");
+
+    $.ajax({
+    url: '/Provider/ToggleAvailability',
+    type: 'POST',
+    data: { isAvailable: isAvailable },
+    success: function (res) {
+
+    if (res.success) {
+
+    $("#statusText")
+    .css("color", res.status === "Available" ? "green" : "red")
+    .text(
+    res.status === "Available" ? " Available" : " Not Available");
+
+    }
+    }
+    });
+
+    });
+</script>

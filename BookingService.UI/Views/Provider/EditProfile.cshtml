@@ -1,0 +1,437 @@
+﻿@model BookingService.Models.ViewModels.ProviderProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Profile";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+<section class="py-4">
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">Edit Provider Profile</h2>
+
+            <a asp-action="Profile" class="btn btn-outline-dark rounded-pill px-4">
+                <i class="fa-solid fa-arrow-left me-2"></i>
+                Back
+            </a>
+        </div>
+
+                               
+
+        <!-- CARD -->
+        <div class="card shadow border-0">
+            <div class="card-body">
+
+                <form asp-action="EditProfile" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="ProviderId" />
+
+                    <!-- VALIDATION SUMMARY -->
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row">
+
+                        <!-- IMAGE -->
+                        <div class="col-md-4 text-center border-end">
+
+                            <img src="@(string.IsNullOrEmpty(Model.ProfileImage)
+                                                                                             ? Url.Content("~/images/default.png")
+                                                                                             : Url.Content("~/ProfileImages/" + Model.ProfileImage))"
+                                 class="rounded-circle shadow mb-3"
+                                 style="width:140px;height:140px;object-fit:cover;" />
+
+                            <input asp-for="ImageFile" type="file" class="form-control" />
+
+                        </div>
+
+                        <!-- DETAILS -->
+                        <div class="col-md-8">
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Full Name</label>
+                                    <input asp-for="FullName" id="FullName" class="form-control" />
+                                    <span asp-validation-for="FullName" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Email</label>
+                                    <input asp-for="Email" id="Email" class="form-control" readonly />
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Phone</label>
+                                    <input asp-for="PhoneNumber"
+                                           id="PhoneNumber"
+                                           class="form-control"
+                                           maxlength="10"
+                                           inputmode="numeric"
+                                           placeholder="10-digit number" />
+                                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Experience</label>
+                                    <input asp-for="ExperienceYears"
+                                           type="number"
+                                           min="0"
+                                           max="50"
+                                           class="form-control" />
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label>Skills</label>
+                                    <textarea asp-for="Skills"
+                                              id="Skills"
+                                              maxlength="500"
+                                              class="form-control"></textarea>
+
+                                    <small class="text-muted">
+                                        <span id="skillsCount">0</span>/500
+                                    </small>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label>Address</label>
+                                    <input asp-for="Address" class="form-control" />
+                                    <span asp-validation-for="Address" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Aadhaar Number</label>
+                                    <input asp-for="AadhaarNumber"
+                                           id="AadhaarNumber"
+                                           class="form-control"
+                                           maxlength="14"
+                                           inputmode="numeric"
+                                           placeholder="12-digit AadhaarNumber"
+                                           pattern="\d{4}-\d{4}-\d{4}"
+                                           data-val="true"
+                                           data-val-regex="Aadhaar must be 12 digits or formatted as 1234-5678-9012"
+                                           data-val-regex-pattern="^(\\d{12}|\\d{4}-\\d{4}-\\d{4})$" />
+                                    <span asp-validation-for="AadhaarNumber" class="text-danger"></span>
+                                </div>
+
+                            </div>
+
+                            <hr />
+
+                            <!-- CATEGORY -->
+                            <h5 class="fw-bold">Select Category</h5>
+                            <select id="categoryId" class="form-control mb-3">
+                                <option value="">-- Select Category --</option>
+                                @foreach (var c in Model.Categories)
+                                {
+                                    <option value="@c.CategoryId">@c.CategoryName</option>
+                                }
+                            </select>
+
+                            <!-- SERVICE -->
+                            <h5 class="fw-bold">Services</h5>
+
+                            <select id="serviceId" class="form-control mb-2">
+                                <option value="">-- Select Category First --</option>
+                            </select>
+
+                            <button type="button" class="btn btn-primary btn-sm mb-3" onclick="addService()">
+                                Add Service
+                            </button>
+
+                            <!-- SELECTED LIST -->
+                            <ul id="selectedList" class="list-group mb-3">
+                                <li class="list-group-item text-muted">No services selected</li>
+                            </ul>
+
+                            <input type="hidden" name="SelectedServicesJson" id="SelectedServicesJson" />
+
+                        </div>
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <div class="text-end mt-4">
+                        <button type="submit" class="btn btn-primary px-5 rounded-pill">
+                            Save Changes
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+@section Scripts {
+
+<script>
+
+    let selectedServices = [];
+
+    // =========================
+    // INIT
+    // =========================
+   $(document).ready(function () {
+
+    // ViewBag.SelectedServicesJson contains a JSON array (PascalCase from server).
+    // Use Html.Raw to emit it as a JS literal and normalize property names for the client.
+    let existing = @Html.Raw(ViewBag.SelectedServicesJson ?? "[]");
+
+    // If server emitted a string for some reason, try parsing it
+    if (typeof existing === 'string') {
+        try {
+            existing = JSON.parse(existing);
+        } catch (e) {
+            existing = [];
+            console.error('Failed to parse existing services JSON', e);
+        }
+    }
+
+    if (Array.isArray(existing)) {
+        // Normalize to client-friendly camelCase properties used in the script
+        selectedServices = existing.map(s => ({
+            serviceId: s.ServiceId ?? s.serviceId ?? 0,
+            name: s.Name ?? s.name ?? '',
+            isActive: s.IsActive ?? s.isActive ?? true
+        }));
+    } else {
+        selectedServices = [];
+    }
+
+    renderList();
+    updateHidden();
+
+    // Skills counter init
+    if ($("#Skills").val()) {
+        $("#skillsCount").text($("#Skills").val().length);
+    }
+
+    // Format existing Aadhaar value on load (handles 12-digit or already formatted values)
+    if ($('#AadhaarNumber').length) {
+        let current = $('#AadhaarNumber').val() || '';
+        if (current) {
+            $('#AadhaarNumber').val(formatAadhaar(current));
+        }
+    }
+});
+
+    // =========================
+    // CATEGORY CHANGE
+    // =========================
+    $("#categoryId").change(function () {
+
+    let id = $(this).val();
+    $("#serviceId").empty();
+
+    if (!id) {
+    $("#serviceId").html(`<option value="">-- Select Category First --</option>`);
+    return;
+    }
+
+    $("#serviceId").html(`<option value="">Loading...</option>`);
+
+    $.get("/Provider/GetServicesByCategory", { categoryId: id }, function (data) {
+
+    $("#serviceId").empty();
+
+    if (!data || data.length === 0) {
+    $("#serviceId").html(`<option value="">No services available</option>`);
+    return;
+    }
+
+    $("#serviceId").append(`<option value="">-- Select Service --</option>`);
+
+    data.forEach(s => {
+    $("#serviceId").append(
+    `<option value="${s.serviceId}">${s.serviceName}</option>`
+    );
+    });
+    });
+    });
+
+    // =========================
+    // ADD SERVICE
+    // =========================
+    function addService() {
+
+    // enforce maximum of 5 services
+    if (selectedServices && selectedServices.length >= 5) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Limit reached',
+                text: 'More than 5 services not allowed to add.'
+            });
+        } else {
+            alert('More than 5 services not allowed to add.');
+        }
+        return;
+    }
+
+    let option = $("#serviceId option:selected");
+    let val = option.val();
+
+    if (!val) {
+        // show popup if no service available or not selected
+        if (option.text().trim().toLowerCase().includes('no services')) {
+            Swal.fire({
+                icon: 'info',
+                title: 'No services',
+                text: 'There are no services in this category to add.'
+            });
+            return;
+        }
+        return;
+    }
+
+    let id = parseInt(val);
+    let name = option.text();
+
+    // prevent duplicates - show alert if already added
+    if (selectedServices.some(x => x.serviceId === id)) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'info',
+                title: 'Already added',
+                text: 'The service is already added.'
+            });
+        } else {
+            alert('The service is already added.');
+        }
+        return;
+    }
+
+    selectedServices.push({
+        serviceId: id,
+        name: name,
+        isActive: true
+    });
+
+    renderList();
+    updateHidden();
+    }
+
+    // =========================
+    // REMOVE SERVICE
+    // =========================
+    function removeService(id) {
+
+    selectedServices = selectedServices.filter(x => x.serviceId !== id);
+
+    renderList();
+    updateHidden();
+    }
+
+    // =========================
+    // TOGGLE ACTIVE
+    // =========================
+    function toggleActive(id) {
+
+    let item = selectedServices.find(x => x.serviceId === id);
+
+    if (item) {
+    item.isActive = !item.isActive;
+    }
+
+    renderList();
+    updateHidden();
+    }
+
+    // =========================
+    // RENDER LIST
+    // =========================
+    function renderList() {
+
+    if (!selectedServices || selectedServices.length === 0) {
+    $("#selectedList").html(
+    `<li class="list-group-item text-muted">No services selected</li>`
+    );
+    return;
+    }
+
+    let html = "";
+
+    selectedServices.forEach(item => {
+
+    html += `
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+    <span>${item.name}</span>
+
+    <div>
+    <button type="button"
+    class="btn btn-sm ${item.isActive ? 'btn-success' : 'btn-secondary'}"
+    onclick="toggleActive(${item.serviceId})">
+    ${item.isActive ? 'Active' : 'Inactive'}
+    </button>
+
+    <button type="button"
+    class="btn btn-sm btn-danger"
+    onclick="removeService(${item.serviceId})">
+    Remove
+    </button>
+    </div>
+    </li>`;
+    });
+
+    $("#selectedList").html(html);
+    }
+
+    // =========================
+    // UPDATE HIDDEN FIELD
+    // =========================
+    function updateHidden() {
+    $("#SelectedServicesJson").val(JSON.stringify(selectedServices));
+    }
+
+    // =========================
+    // SKILLS COUNTER
+    // =========================
+    $("#Skills").on("input", function () {
+    $("#skillsCount").text(this.value.length);
+    });
+
+    // =========================
+    // AADHAAR FORMATTING
+    // =========================
+    function formatAadhaar(value) {
+        // keep digits only and limit to 12
+        let digits = value.replace(/\D/g, '').substring(0, 12);
+        return digits.replace(/(\d{4})(?=\d)/g, '$1-');
+    }
+
+    $(document).on('input', '#AadhaarNumber', function (e) {
+        let caret = this.selectionStart;
+        let old = this.value;
+        let formatted = formatAadhaar(old);
+        this.value = formatted;
+
+        // try to restore caret roughly
+        let diff = formatted.length - old.length;
+        this.selectionStart = this.selectionEnd = Math.max(0, caret + diff);
+        // re-run client-side validation for this field
+        try { $(this).valid(); } catch (ex) { /* ignore if validate not loaded yet */ }
+    });
+
+    // Handle paste (ensure only digits are kept and formatted)
+    $(document).on('paste', '#AadhaarNumber', function (e) {
+        e.preventDefault();
+        let text = (e.originalEvent || e).clipboardData.getData('text') || '';
+        let formatted = formatAadhaar(text);
+        this.value = formatted;
+        try { $(this).valid(); } catch (ex) { }
+    });
+
+    // Keep formatted Aadhaar (xxxx-xxxx-xxxx) on submit so server validation accepts it.
+    // Ensure selected services are serialized just before submit
+    $('form').on('submit', function () {
+        try { updateHidden(); } catch (e) { }
+        return true;
+    });
+
+</script>
+
+}

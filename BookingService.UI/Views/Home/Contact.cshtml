@@ -1,0 +1,161 @@
+﻿@{
+    ViewData["Title"] = "Contact Us";
+}
+
+@using System.Text.Json
+
+<link rel="stylesheet" href="~/css/contact.css" />
+
+<section class="contact-page">
+
+    <div class="container two-blocks">
+
+        <div class="text-center mb-5">
+
+            <h1 class="contact-heading">
+                Contact Us
+            </h1>
+
+            <p class="contact-subheading">
+                We are here to help you anytime.
+            </p>
+
+        </div>
+
+        <div class="row">
+
+            <div class="col-lg-8 mx-auto">
+
+                <div class="contact-form-box">
+
+                    @* Inline bootstrap alerts removed; SweetAlert popup handles feedback *@
+
+                    <form id="contactForm" method="post" asp-controller="Home" asp-action="Contact">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <input type="text"
+                                       name="FullName"
+                                       value=""
+                                       class="form-control"
+                                       placeholder="Your Name"
+                                       required minlength="2">
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <input type="email"
+                                       name="Email"
+                                       value=""
+                                       class="form-control"
+                                       placeholder="Your Email"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <input type="text"
+                                   name="Subject"
+                                   value=""
+                                   class="form-control"
+                                   placeholder="Subject"
+                                   maxlength="200">
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <textarea name="Message" class="form-control"
+                                      rows="6"
+                                      placeholder="Your Message"
+                                      required minlength="10"></textarea>
+
+                        </div>
+
+                        <button class="btn btn-warning d-block mx-auto" type="submit">
+                            Send Message
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @{ 
+        var success = TempData["success"] != null ? JsonSerializer.Serialize(TempData["success"]) : "null";
+        var error = TempData["error"] != null ? JsonSerializer.Serialize(TempData["error"]) : "null";
+    }
+
+    <script>
+        (function () {
+            try {
+                var success = @Html.Raw(success);
+                var error = @Html.Raw(error);
+
+                if (success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Message sent',
+                        text: success
+                    });
+                }
+                else if (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: error
+                    });
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        })();
+    </script>
+
+    <script>
+        (function () {
+            var form = document.getElementById('contactForm');
+            if (!form) return;
+
+            form.addEventListener('submit', function (e) {
+                // basic HTML5 validity
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    // collect first invalid field message
+                    var firstInvalid = form.querySelector(':invalid');
+                    var message = 'Please correct the highlighted fields.';
+                    if (firstInvalid) {
+                        if (firstInvalid.name === 'FullName') message = 'Please enter your name (at least 2 characters).';
+                        else if (firstInvalid.name === 'Email') message = 'Please enter a valid email address.';
+                        else if (firstInvalid.name === 'Message') message = 'Please enter a message (at least 10 characters).';
+                    }
+
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Validation error',
+                        text: message
+                    });
+                }
+            }, false);
+        })();
+    </script>
+}

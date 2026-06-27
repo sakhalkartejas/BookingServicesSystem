@@ -1,0 +1,237 @@
+﻿@model List<BookingService.Models.ViewModels.ComplaintViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+        <h3 class="fw-bold mb-0">
+            Complaint Management
+        </h3>
+
+        <input type="text"
+               class="form-control w-25"
+               placeholder="Search Complaints..." />
+
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="table-card p-3 shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>User</th>
+                        <th>Booking</th>
+                        <th>Complaint</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th width="220">Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <!-- USER -->
+                                <td class="fw-semibold">
+                                    @item.UserName
+                                </td>
+
+                                <!-- BOOKING -->
+                                <td>
+                                    #@item.BookingId
+                                </td>
+
+                                <!-- COMPLAINT -->
+                                <td style="max-width:300px;">
+                                    @item.ComplaintText
+                                </td>
+
+                                <!-- STATUS -->
+                                <td>
+
+                                    @if (item.ComplaintStatus == "Resolved")
+                                    {
+                                        <span class="badge bg-success px-3 py-2 rounded-pill">
+                                            Resolved
+                                        </span>
+                                    }
+                                    else if (item.ComplaintStatus == "Rejected")
+                                    {
+                                        <span class="badge bg-danger px-3 py-2 rounded-pill">
+                                            Rejected
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                                            Pending
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <!-- DATE -->
+                                <td>
+                                    @item.ComplaintDate?.ToString("dd MMM yyyy")
+                                </td>
+
+                                <!-- ACTIONS -->
+                                <td>
+                                    <div class="d-flex gap-2 flex-wrap">
+
+                                        @if (item.ComplaintStatus == "Resolved")
+                                        {
+                                            <!-- Reject button -->
+                                            <button class="btn btn-sm btn-danger"
+                                                    onclick="updateStatus(@item.ComplaintId, 'Rejected')">
+
+                                                <i class="fa-solid fa-xmark me-1"></i>
+                                                Reject
+                                            </button>
+                                        }
+                                        else if (item.ComplaintStatus == "Rejected")
+                                        {
+                                            <!-- Resolve button -->
+                                            <button class="btn btn-sm btn-success"
+                                                    onclick="updateStatus(@item.ComplaintId, 'Resolved')">
+
+                                                <i class="fa-solid fa-check me-1"></i>
+                                                Resolve
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <!-- Resolve -->
+                                            <button class="btn btn-sm btn-success"
+                                                    onclick="updateStatus(@item.ComplaintId, 'Resolved')">
+
+                                                <i class="fa-solid fa-check me-1"></i>
+                                                Resolve
+                                            </button>
+
+                                            <!-- Reject -->
+                                            <button class="btn btn-sm btn-danger"
+                                                    onclick="updateStatus(@item.ComplaintId, 'Rejected')">
+
+                                                <i class="fa-solid fa-xmark me-1"></i>
+                                                Reject
+                                            </button>
+                                        }
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <h5 class="text-muted">No Complaints Found</h5>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function updateStatus(id, status) {
+
+    Swal.fire({
+    title: "Are you sure?",
+    text: "Mark this complaint as " + status + "?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes",
+    cancelButtonText: "No"
+    }).then((result) => {
+
+    if (result.isConfirmed) {
+
+    $.ajax({
+    url: '/Admin/UpdateComplaintStatus',
+    type: 'POST',
+    data: {
+    id: id,
+    status: status,
+    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+    },
+
+    success: function (response) {
+
+    if (response.success) {
+
+    Swal.fire({
+    icon: "success",
+    title: "Updated!",
+    text: "Complaint marked as " + status,
+    timer: 1200,
+    showConfirmButton: false
+    });
+
+    setTimeout(() => {
+    location.reload();
+    }, 1200);
+
+    } else {
+    Swal.fire("Error", "Update failed", "error");
+    }
+    },
+
+    error: function () {
+    Swal.fire("Error", "Server error", "error");
+    }
+    });
+
+    }
+    });
+    }
+</script>
+
+<!-- SEARCH -->
+<script>
+    document.querySelector("input[placeholder='Search Complaints...']")
+    .addEventListener("keyup", function () {
+
+    let value = this.value.toLowerCase();
+    let rows = document.querySelectorAll("tbody tr");
+
+    rows.forEach(row => {
+    row.style.display = row.innerText.toLowerCase().includes(value)
+    ? ""
+    : "none";
+    });
+
+    });
+</script>

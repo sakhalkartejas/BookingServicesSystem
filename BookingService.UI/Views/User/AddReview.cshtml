@@ -1,0 +1,282 @@
+﻿@model BookingService.Models.ViewModels.ReviewViewModel
+
+@{
+    ViewData["Title"] = "Add Review";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<section class="py-4">
+
+    <div class="page-container">
+
+        <!-- HEADER -->
+        <div class="content-card mb-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h2 class="fw-bold mb-1">Add Review</h2>
+                    <p class="text-muted mb-0">Share your service experience</p>
+                </div>
+
+                <a href="/User/Bookings"
+                       class="btn btn-outline-dark rounded-pill px-4">
+                    <i class="fa-solid fa-arrow-left me-2"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- REVIEW FORM -->
+        <div class="content-card">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Success"]
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["Error"]
+                </div>
+            }
+
+
+            <div class="row align-items-center g-4">
+
+                <!-- LEFT -->
+                <div class="col-lg-5">
+
+                    <div class="review-summary">
+
+                        <div class="review-icon mb-3">
+                            <i class="fa-solid bi-star"></i>
+                        </div>
+
+                        <h3 class="fw-bold mb-3">
+                            @Model.ServiceName
+                        </h3>
+
+                        <p class="text-muted mb-2">
+                            <strong>Provider:</strong> @Model.ProviderName
+                        </p>
+
+                        <p class="text-muted mb-0">
+                            Rate your completed service experience honestly.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- RIGHT -->
+                <div class="col-lg-7">
+
+                    <form asp-action="AddReview" method="post">
+
+                        <input asp-for="BookingId" type="hidden" />
+                        <input asp-for="ProviderId" type="hidden" />
+                        <input asp-for="UserId" type="hidden" />
+
+                        <!-- STAR RATING -->
+                        <div class="mb-4">
+
+                            <label class="form-label fw-bold mb-3">
+                                Rating
+                            </label>
+
+                            <div class="rating-stars">
+
+                                <i class="bi bi-star star" data-value="1" tabindex="0" role="button" aria-label="1 star"></i>
+                                <i class="bi bi-star star" data-value="2" tabindex="0" role="button" aria-label="2 stars"></i>
+                                <i class="bi bi-star star" data-value="3" tabindex="0" role="button" aria-label="3 stars"></i>
+                                <i class="bi bi-star star" data-value="4" tabindex="0" role="button" aria-label="4 stars"></i>
+                                <i class="bi bi-star star" data-value="5" tabindex="0" role="button" aria-label="5 stars"></i>
+
+                            </div>
+
+                            <input asp-for="Rating" id="ratingInput" type="hidden" />
+
+                        </div>
+
+                        <!-- REVIEW TEXT -->
+                        <div class="mb-4">
+
+                            <label class="form-label fw-bold">Review</label>
+
+                            <textarea asp-for="ReviewText"
+                                      class="form-control rounded-4 p-3"
+                                      rows="5"
+                                      placeholder="Write your experience here..."></textarea>
+
+                        </div>
+
+                        <!-- SUBMIT -->
+                        <button type="submit"
+                                class="btn btn-warning rounded-pill px-5 py-3 fw-semibold">
+
+                            <i class="fa-solid fa-paper-plane me-2"></i>
+                            Submit Review
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<style>
+
+    .review-summary {
+        background: #f8f9fa;
+        border-radius: 25px;
+        padding: 40px;
+        text-align: center;
+        height: 100%;
+    }
+
+    .review-icon {
+        width: 90px;
+        height: 90px;
+        background: #ffc107;
+        border-radius: 50%;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 35px;
+        color: #fff;
+    }
+
+    .rating-stars {
+        display: flex;
+        gap: 12px;
+        font-size: 40px;
+        cursor: pointer;
+        user-select: none;
+    }
+    .rating-stars .star {
+        color: #ffc107; /* star icon color when outlined */
+        background: transparent;
+        border: 2px solid #ffc107;
+        border-radius: 8px;
+        padding: 6px 10px;
+        transition: 0.12s ease;
+        transform-origin: center;
+    }
+
+    .rating-stars .star:hover,
+    .rating-stars .star.hover {
+        background: #ffc107;
+        color: #fff;
+        transform: scale(1.08);
+    }
+
+    .rating-stars .star.active {
+        background: #ffc107;
+        color: #fff;
+        transform: scale(1.05);
+    }
+
+</style>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+
+        const stars = document.querySelectorAll('.star');
+        const ratingInput = document.getElementById('ratingInput');
+
+        function setRating(value) {
+
+            ratingInput.value = value;
+
+            stars.forEach((star, index) => {
+                const isFilled = index < value;
+                star.classList.toggle('active', isFilled);
+                star.setAttribute('aria-pressed', isFilled ? 'true' : 'false');
+
+                // swap FontAwesome styles to show filled vs outline
+                if (isFilled) {
+                    star.classList.remove('fa-regular');
+                    star.classList.add('fa-solid');
+                } else {
+                    star.classList.remove('fa-solid');
+                    star.classList.add('fa-regular');
+                }
+            });
+        }
+
+        // initialize stars from model value if present
+        (function initRating() {
+            const initial = parseInt(ratingInput.value || '0');
+            if (initial > 0) setRating(initial);
+        })();
+
+        stars.forEach(star => {
+
+            star.addEventListener('click', function () {
+                const value = parseInt(this.getAttribute('data-value'));
+                setRating(value);
+            });
+
+            star.addEventListener('mouseover', function () {
+                const value = parseInt(this.getAttribute('data-value'));
+
+                stars.forEach((s, i) => {
+                    if (i < value) {
+                        s.classList.add('hover');
+                    } else {
+                        s.classList.remove('hover');
+                    }
+                });
+            });
+
+            star.addEventListener('focus', function () {
+                this.classList.add('hover');
+            });
+
+            star.addEventListener('blur', function () {
+                this.classList.remove('hover');
+            });
+
+        });
+
+        document.querySelector('.rating-stars').addEventListener('mouseleave', function () {
+            stars.forEach((s, i) => {
+                s.classList.remove('hover');
+            });
+        });
+
+        $('form').submit(function (e) {
+
+            if (!ratingInput.value || ratingInput.value == "0") {
+
+                e.preventDefault();
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Rating Required',
+                    text: 'Please select a rating before submitting.'
+                });
+
+                return false;
+            }
+        });
+
+    </script>
+}

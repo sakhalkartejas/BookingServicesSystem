@@ -1,0 +1,237 @@
+﻿@model List<BookingService.Models.ViewModels.ReviewViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+        <h3 class="fw-bold mb-0">
+            Reviews & Ratings
+        </h3>
+
+        <input type="text"
+               class="form-control w-25"
+               placeholder="Search Reviews..." />
+
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="table-card p-3 shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>User</th>
+                        <th>Provider</th>
+                        <th>Rating</th>
+                        <th>Review</th>
+                        <th>Date</th>
+                        <th width="220">Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <!-- USER -->
+                                <td class="fw-semibold">
+                                    @item.UserName
+                                </td>
+
+                                <!-- PROVIDER -->
+                                <td>
+                                    @item.ProviderName
+                                </td>
+
+                                <!-- RATING -->
+                                <td>
+                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                                        ⭐ @(item.Rating ?? 0)
+                                    </span>
+                                </td>
+
+                                <!-- REVIEW -->
+                                <td style="max-width:300px;">
+                                    @item.ReviewText
+                                </td>
+
+                                <!-- DATE -->
+                                <td>
+                                    @(item.ReviewDate?.ToString("dd MMM yyyy") ?? "N/A")
+                                </td>
+
+                                <!-- ACTIONS -->
+                                <td>
+
+                                    <div class="d-flex gap-2 flex-wrap">
+
+                                        <!-- DELETE -->
+                                        <button class="btn btn-sm btn-danger btn-delete"
+                                                data-id="@item.ReviewId">
+
+                                            <i class="fa fa-trash"></i> Delete
+
+                                        </button>
+
+                                        <!-- FRAUD -->
+                                        <button class="btn btn-sm btn-warning btn-fraud"
+                                                data-id="@item.ReviewId">
+
+                                            <i class="fa fa-shield"></i> Fraud
+
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <h5 class="text-muted">No Reviews Found</h5>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- SEARCH FILTER -->
+<script>
+    document.querySelector("input[placeholder='Search Reviews...']")
+    .addEventListener("keyup", function () {
+
+    let value = this.value.toLowerCase();
+    let rows = document.querySelectorAll("tbody tr");
+
+    rows.forEach(row => {
+    let text = row.innerText.toLowerCase();
+    row.style.display = text.includes(value) ? "" : "none";
+    });
+
+    });
+</script>
+
+<!-- DELETE REVIEW -->
+<script>
+    $(document).on("click", ".btn-delete", function () {
+
+    var id = $(this).data("id");
+
+    Swal.fire({
+    title: "Are you sure?",
+    text: "This review will be deleted!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, delete it"
+    }).then((result) => {
+
+    if (result.isConfirmed) {
+
+    $.ajax({
+    url: '/Admin/DeleteReview',
+    type: 'POST',
+    data: { id: id },
+
+    success: function (res) {
+
+    if (res.success) {
+
+    Swal.fire("Deleted!", res.message, "success");
+
+    setTimeout(() => location.reload(), 1000);
+
+    } else {
+    Swal.fire("Error", res.message, "error");
+    }
+    },
+
+    error: function () {
+    Swal.fire("Error", "Server error", "error");
+    }
+    });
+    }
+    });
+
+    });
+</script>
+
+<!-- FRAUD CHECK -->
+<script>
+    $(document).on("click", ".btn-fraud", function () {
+
+    var id = $(this).data("id");
+
+    Swal.fire({
+    title: "Report as Fraud?",
+    text: "Flag this review as potentially fraudulent for admin review",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, flag it",
+    cancelButtonText: "Cancel"
+    }).then((result) => {
+
+    if (result.isConfirmed) {
+
+    $.ajax({
+    url: '/Admin/FraudCheck',
+    type: 'POST',
+    data: { id: id },
+
+    success: function (res) {
+
+    if (res.success) {
+
+    Swal.fire({
+    icon: res.isFraud ? "warning" : "info",
+    title: res.isFraud ? "Flagged as Fraud" : "Fraud Flag Removed",
+    text: res.message,
+    timer: 2000,
+    showConfirmButton: false
+    });
+
+    setTimeout(() => location.reload(), 2000);
+
+    } else {
+    Swal.fire("Error", res.message, "error");
+    }
+    },
+
+    error: function () {
+    Swal.fire("Error", "Server error", "error");
+    }
+    });
+    }
+    });
+
+    });
+</script>

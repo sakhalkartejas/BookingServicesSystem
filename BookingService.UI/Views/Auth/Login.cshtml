@@ -1,0 +1,206 @@
+﻿@model BookingService.UI.Models.ViewModels.LoginViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>Login</title>
+    <link rel="icon" type="image/png" href="~/images/Q.png">
+
+    <!-- BOOTSTRAP -->
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- CUSTOM CSS -->
+    <link rel="stylesheet"
+          href="~/css/auth.css" />
+
+    <!-- SWEET ALERT -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <!-- LEFT SIDE -->
+        <div class="auth-left">
+
+            <div class="overlay"></div>
+
+            <div class="left-content">
+
+                <h1>QuickoServe</h1>
+
+                <p>
+                    Book trusted home services
+                    quickly and easily.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="auth-right">
+
+            <div class="auth-box">
+
+                <!-- CLOSE BUTTON -->
+                <a href="/"
+                       class="close-btn">
+                    ×
+                </a>
+
+                <h2>Login</h2>
+
+                <p class="auth-text">
+
+                    Don't have an account?
+
+                    <a asp-controller="Auth"
+                           asp-action="Register">
+                        Sign Up
+                    </a>
+
+                </p>
+
+                <!-- LOGIN FORM -->
+                <form method="post"
+                      novalidate
+                      autocomplete="off">
+
+                    @* Preserve returnUrl so POST can redirect back to the originally requested page *@
+                    <input type="hidden" name="returnUrl" value="@(ViewBag.ReturnUrl ?? string.Empty)" />
+
+                    <!-- VALIDATION SUMMARY -->
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3">
+                    </div>
+
+                    <!-- EMAIL -->
+                    <input asp-for="Email"
+                           class="form-control auth-input"
+                           placeholder="Enter Email"
+                           autocomplete="off" />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+
+                    <!-- PASSWORD -->
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control auth-input"
+                           placeholder="Enter Password"
+                           autocomplete="new-password" />
+
+                    <span asp-validation-for="Password"
+                          class="text-danger"></span>
+
+                    <!-- LOGIN BUTTON -->
+                    <button type="submit"
+                            class="auth-btn">
+                        LOGIN
+                    </button>
+
+                </form>
+
+                <!-- FORGOT PASSWORD -->
+                <div class="links">
+
+                    <a asp-controller="Auth"
+                           asp-action="ForgotPassword">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+                <!-- INVALID LOGIN -->
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger mt-3">
+                        @ViewBag.Error
+                    </div>
+                }
+
+                @if (TempData["LoginError"] != null)
+                {
+                    <script>
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Login Failed',
+                            text: '@TempData["LoginError"]',
+                            confirmButtonColor: '#ff9800'
+                        });
+                    </script>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SIGNUP SUCCESS: only show when explicitly redirected from Register with signup=true -->
+    @if (ViewContext.HttpContext.Request.Query["signup"] == "true" || TempData["Success"] != null)
+    {
+        <script>
+
+            Swal.fire({
+            icon: 'success',
+            title: 'Sign Up Successfully!',
+            text: 'Please Login',
+            confirmButtonColor: '#ff9800'
+            });
+
+        </script>
+    }
+
+    <!-- RESET PASSWORD SUCCESS -->
+    @if (TempData["ResetSuccess"] != null)
+    {
+        <script>
+
+            Swal.fire({
+            icon: 'success',
+            title: 'Password Reset Successfully!',
+            text: 'Now Login',
+            confirmButtonColor: '#ff9800'
+            });
+
+        </script>
+    }
+
+    @if (TempData["BlockedError"] != null)
+    {
+        <script>
+
+            Swal.fire({
+            icon: 'error',
+            title: 'Account Blocked',
+            text: 'Your account is blocked',
+            confirmButtonColor: '#ff9800'
+            });
+
+        </script>
+    }
+
+    <!-- VALIDATION SCRIPTS -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+
+    @* <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script> *@
+
+</body>
+</html>

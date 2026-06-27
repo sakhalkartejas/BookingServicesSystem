@@ -1,0 +1,345 @@
+﻿@model BookingService.Models.ViewModels.ProviderAttendanceViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3 class="fw-bold">
+
+            <i class="fa-solid fa-calendar-check text-primary me-2"></i>
+
+            Provider Attendance
+
+        </h3>
+
+        <a asp-action="Providers"
+               class="btn btn-outline-secondary rounded-pill px-4">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+    <!-- TOP CARDS -->
+
+    <div class="row">
+
+        <!-- TOTAL BOOKINGS -->
+
+        <div class="col-lg-3 col-md-6 mb-4">
+
+            <div class="card stats-card border-0 shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <div class="icon-box bg-primary-subtle text-primary">
+
+                        <i class="fa-solid fa-book"></i>
+
+                    </div>
+
+                    <h6 class="text-muted mt-3">
+
+                        Total Bookings
+
+                    </h6>
+
+                    <h2 class="fw-bold text-primary">
+
+                        @Model.TotalBookings
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PRESENT DAYS -->
+
+        <div class="col-lg-3 col-md-6 mb-4">
+
+            <div class="card stats-card border-0 shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <div class="icon-box bg-success-subtle text-success">
+
+                        <i class="fa-solid fa-user-check"></i>
+
+                    </div>
+
+                    <h6 class="text-muted mt-3">
+
+                        Present Days
+
+                    </h6>
+
+                    <h2 class="fw-bold text-success">
+
+                        @Model.PresentDays
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ABSENT DAYS -->
+
+        <div class="col-lg-3 col-md-6 mb-4">
+
+            <div class="card stats-card border-0 shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <div class="icon-box bg-danger-subtle text-danger">
+
+                        <i class="fa-solid fa-user-xmark"></i>
+
+                    </div>
+
+                    <h6 class="text-muted mt-3">
+
+                        Absent Days
+
+                    </h6>
+
+                    <h2 class="fw-bold text-danger">
+
+                        @Model.AbsentDays
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ATTENDANCE RATE -->
+
+        <div class="col-lg-3 col-md-6 mb-4">
+
+            <div class="card stats-card border-0 shadow-sm">
+
+                <div class="card-body text-center">
+
+                    <div class="icon-box bg-warning-subtle text-warning">
+
+                        <i class="fa-solid fa-chart-pie"></i>
+
+                    </div>
+
+                    <h6 class="text-muted mt-3">
+
+                        Attendance %
+
+                    </h6>
+
+                    <h2 class="fw-bold text-warning">
+
+                        @Model.AttendancePercentage%
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PROVIDER INFO -->
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-2 text-center">
+                        @{ 
+                        string imgSrc;
+                        if (!string.IsNullOrEmpty(Model.ProfileImage))
+                        {
+                            if (Model.ProfileImage.StartsWith("http", System.StringComparison.OrdinalIgnoreCase))
+                            {
+                                imgSrc = Model.ProfileImage;
+                            }
+                            else
+                            {
+                                // Use ProfileImages folder as used elsewhere in the app
+                                imgSrc = Url.Content($"~/ProfileImages/{Model.ProfileImage}");
+                            }
+                        }
+                        else
+                        {
+                            // Fallback to a profile placeholder in wwwroot/ProfileImages
+                            imgSrc = Url.Content("~/ProfileImages/no-image.png");
+                        }
+                    }
+
+                    <img src="@imgSrc"
+                         onerror="this.onerror=null;this.src='@Url.Content("~/ProfileImages/no-image.png")'"
+                         class="provider-image"
+                         alt="Provider Image" />
+
+                </div>
+
+                <div class="col-md-10">
+
+                    <h4 class="fw-bold mb-1">
+
+                        @Model.FullName
+
+                    </h4>
+
+                    <p class="text-muted mb-2">
+
+                        @Model.Email
+
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3">
+
+                        <span class="badge bg-primary px-3 py-2 rounded-pill">
+
+                            <i class="fa-solid fa-phone me-1"></i>
+
+                            @Model.PhoneNumber
+
+                        </span>
+
+                        <span class="badge bg-success px-3 py-2 rounded-pill">
+                            @{ 
+                                var ratingValue = Model.Rating ?? 0m;
+                                // Clamp between 0 and 5
+                                if (ratingValue < 0) ratingValue = 0;
+                                if (ratingValue > 5) ratingValue = 5;
+                                // Round to nearest 0.5 for display (so 4.33 -> 4.5)
+                                var rounded = Math.Round((double)ratingValue * 2, MidpointRounding.AwayFromZero) / 2.0;
+                                var ratingDisplay = string.Format("{0:0.0}", rounded);
+                                int fullStars = (int)System.Math.Floor(rounded);
+                                bool hasHalf = (Math.Abs(rounded - fullStars - 0.5) < 0.001);
+                                int emptyStars = 5 - fullStars - (hasHalf ? 1 : 0);
+                                if (emptyStars < 0) emptyStars = 0;
+                            }
+
+                            <span class="me-2" title="Rating: @ratingDisplay/5">
+                                @for (int i = 0; i < fullStars; i++)
+                                {
+                                    <i class="fa-solid fa-star text-warning"></i>
+                                }
+
+                                @if (hasHalf)
+                                {
+                                    <i class="fa-solid fa-star-half-stroke text-warning"></i>
+                                }
+
+                                @for (int i = 0; i < emptyStars; i++)
+                                {
+                                    <i class="fa-regular fa-star text-muted"></i>
+                                }
+                            </span>
+
+                            <strong>
+                                @ratingDisplay/5
+                            </strong>
+
+                        </span>
+
+                        @if (Model.IsAvailable)
+                        {
+                            <span class="badge bg-info px-3 py-2 rounded-pill">
+
+                                <i class="fa-solid fa-user-check me-1"></i>
+
+                                Available
+
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger px-3 py-2 rounded-pill">
+
+                                <i class="fa-solid fa-user-clock me-1"></i>
+
+                                Not Available
+
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LAST ACTIVE -->
+
+    <div class="alert alert-info border-0 shadow-sm rounded-4">
+
+        <i class="fa-solid fa-clock me-2"></i>
+
+        Last Active :
+
+        <strong>
+
+            @(Model.LastActiveTime?.ToString("dd MMM yyyy hh:mm tt")
+                ?? "No Activity Found")
+
+        </strong>
+
+    </div>
+
+</div>
+
+<style>
+
+    .stats-card {
+        border-radius: 20px;
+        transition: 0.3s;
+    }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .icon-box {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: auto;
+        font-size: 24px;
+    }
+
+    .provider-image {
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 20px;
+        border: 4px solid #f1f1f1;
+    }
+
+</style>

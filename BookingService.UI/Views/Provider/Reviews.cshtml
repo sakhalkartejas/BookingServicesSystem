@@ -1,0 +1,327 @@
+﻿@model List<BookingService.Models.ViewModels.ReviewViewModel>
+
+@{
+    ViewData["Title"] = "Reviews";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+<div class="container py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+        <h3 class="fw-bold mb-0">
+            Customer Reviews
+        </h3>
+
+        <div class="text-muted">
+            Total Reviews:
+            <strong>@ViewBag.TotalReviews</strong>
+        </div>
+
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 p-3 stat-card">
+
+                <h6 class="text-muted">
+                    Average Rating
+                </h6>
+
+                <h3 class="fw-bold text-warning">
+                    ⭐ @ViewBag.AverageRating.ToString("0.0")
+                </h3>
+
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card shadow-sm border-0 p-3 text-center stat-card">
+
+                <h6 class="text-muted">
+                    5 ★
+                </h6>
+
+                <h4 class="fw-bold">
+                    @ViewBag.FiveStars
+                </h4>
+
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card shadow-sm border-0 p-3 text-center stat-card">
+
+                <h6 class="text-muted">
+                    4 ★
+                </h6>
+
+                <h4 class="fw-bold">
+                    @ViewBag.FourStars
+                </h4>
+
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card shadow-sm border-0 p-3 text-center stat-card">
+
+                <h6 class="text-muted">
+                    3 ★
+                </h6>
+
+                <h4 class="fw-bold">
+                    @ViewBag.ThreeStars
+                </h4>
+
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card shadow-sm border-0 p-3 text-center stat-card">
+
+                <h6 class="text-muted">
+                    2 ★
+                </h6>
+
+                <h4 class="fw-bold">
+                    @ViewBag.TwoStars
+                </h4>
+
+            </div>
+        </div>
+
+        <div class="col-md-1">
+            <div class="card shadow-sm border-0 p-3 text-center stat-card">
+
+                <h6 class="text-muted">
+                    1 ★
+                </h6>
+
+                <h4 class="fw-bold">
+                    @ViewBag.OneStar
+                </h4>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- REVIEWS CARD -->
+    <div class="card shadow-sm border-0 review-card">
+
+        <!-- HEADER -->
+        <div class="card-header bg-white sticky-top-header">
+
+            <h5 class="mb-0 fw-semibold">
+                All Reviews
+            </h5>
+
+        </div>
+
+        <!-- SCROLLABLE BODY -->
+        <div class="card-body p-0 reviews-scroll">
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="p-4 text-center text-muted">
+
+                    No reviews available yet.
+
+                </div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush">
+
+                    @foreach (var item in Model)
+                    {
+                        <div class="list-group-item p-4 review-item">
+
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+                                <!-- LEFT -->
+                                <div>
+
+                                    <h6 class="mb-1 fw-bold">
+                                        @item.UserName
+                                    </h6>
+
+                                    <small class="text-muted">
+
+                                        Service:
+                                        @item.ServiceName
+
+                                    </small>
+
+                                    <!-- RATING -->
+                                    <div class="mt-2 d-flex align-items-center flex-wrap">
+
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= (item.Rating ?? 0))
+                                            {
+                                                <span class="bi bi-star-fill rating-star active-star"></span>
+                                            }
+                                            else
+                                            {
+                                                <span class="bi bi-star rating-star"></span>
+                                            }
+                                        }
+
+                                    </div>
+
+                                    <!-- REVIEW -->
+                                    <p class="mb-0 mt-3 review-text">
+
+                                        @item.ReviewText
+
+                                    </p>
+
+                                </div>
+
+                                <!-- RIGHT -->
+                                <div class="text-end">
+
+                                    <small class="text-muted">
+
+                                        @item.ReviewDate?.ToString("dd MMM yyyy")
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+    /* ===========================
+           REVIEW CARD
+        =========================== */
+
+    .review-card {
+        border-radius: 22px;
+        overflow: hidden;
+    }
+
+    /* ===========================
+           VERTICAL SCROLLER
+        =========================== */
+
+    .reviews-scroll {
+        max-height: 650px;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+        .reviews-scroll::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .reviews-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 30px;
+        }
+
+        .reviews-scroll::-webkit-scrollbar-thumb {
+            background: linear-gradient(#6366f1, #3b82f6);
+            border-radius: 30px;
+        }
+
+    /* ===========================
+           HEADER FIXED
+        =========================== */
+
+    .sticky-top-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid #eee;
+    }
+
+    /* ===========================
+           REVIEW ITEM
+        =========================== */
+
+    .review-item {
+        transition: .3s ease;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+        .review-item:hover {
+            background: #fafafa;
+        }
+
+    /* ===========================
+           STAR RATING
+        =========================== */
+
+    .rating-star {
+        font-size: 18px;
+        margin-right: 8px;
+        padding: 7px;
+        border-radius: 10px;
+        border: 2px solid #d6d6d6;
+        color: #bdbdbd;
+    }
+
+    .active-star {
+        background: #ffc107;
+        border-color: #ffc107;
+        color: white;
+    }
+
+    /* ===========================
+           REVIEW TEXT
+        =========================== */
+
+    .review-text {
+        color: #1f2937;
+        line-height: 1.7;
+        max-width: 700px;
+    }
+
+    /* ===========================
+           STAT CARD
+        =========================== */
+
+    .stat-card {
+        border-radius: 18px;
+        transition: .3s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+    /* ===========================
+           MOBILE
+        =========================== */
+
+    @@media(max-width:768px) {
+
+        .reviews-scroll {
+            max-height: 500px;
+        }
+
+        .review-text {
+            max-width: 100%;
+        }
+    }
+
+</style>

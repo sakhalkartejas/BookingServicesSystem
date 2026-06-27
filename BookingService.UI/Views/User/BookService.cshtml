@@ -1,0 +1,543 @@
+﻿@model BookingService.Models.ViewModels.BookServiceViewModel
+
+@{
+    ViewData["Title"] = "Book Service";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<section class="py-4">
+
+    <div class="page-container">
+
+        <div class="content-card booking-card">
+
+            <h2 class="fw-bold mb-4 text-center">
+                Book Service
+            </h2>
+
+            <form method="post"
+                  asp-controller="User"
+                  asp-action="BookService"
+                  id="bookingForm">
+
+                <input type="hidden" asp-for="ServiceId" />
+                <input type="hidden" asp-for="UnitPrice" />
+                <input type="hidden" asp-for="AppliedCouponCode" />
+                <input type="hidden" asp-for="CouponId" />
+                <input type="hidden" asp-for="TotalAmount" id="TotalAmount" />
+
+                <div class="row g-3">
+
+                    <!-- USER -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            User Name
+                        </label>
+
+                        <input class="form-control"
+                               asp-for="UserName"
+                               readonly />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Phone Number
+                        </label>
+
+                        <input class="form-control"
+                               asp-for="PhoneNumber"
+                               id="PhoneNumber"
+                               maxlength="10"
+                               inputmode="numeric"
+                               required />
+                    </div>
+
+                    <!-- SERVICE -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Service Name
+                        </label>
+
+                        <input class="form-control"
+                               asp-for="ServiceName"
+                               readonly />
+                    </div>
+
+                    <!-- QUANTITY -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Quantity
+                        </label>
+
+                        <input type="number"
+                               class="form-control"
+                               asp-for="Quantity"
+                               id="Quantity"
+                               min="1"
+                               value="1" />
+                    </div>
+
+                    <!-- DATE -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Date
+                        </label>
+
+                        <input type="date"
+                               class="form-control"
+                               asp-for="ServiceDate"
+                               id="ServiceDate"
+                               required />
+                    </div>
+
+                    <!-- TIME -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Time (7 AM - 10 PM)
+                        </label>
+
+                        <input type="time"
+                               class="form-control"
+                               asp-for="ServiceTime"
+                               id="ServiceTime"
+                               min="07:00"
+                               max="22:00"
+                               required />
+                    </div>
+
+                </div>
+
+                <!-- ========================= -->
+                <!-- APPLIED COUPON -->
+                <!-- ========================= -->
+
+                <div class="coupon-card mt-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <div>
+
+                            <h5 class="fw-bold mb-1">
+                                <i class="fa-solid fa-ticket text-success me-2"></i>
+                                Applied Coupon
+                            </h5>
+
+                            <small class="text-muted">
+                                Best coupon applied automatically
+                            </small>
+
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.AppliedCouponCode))
+                        {
+                            <span class="coupon-badge">
+                                @Model.AppliedCouponCode (@Model.DiscountPercent% off)
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">
+                                No Coupon
+                            </span>
+                        }
+
+                    </div>
+
+                    <div class="price-box">
+
+                        <div class="price-row">
+                            <span>Unit Price</span>
+
+                            <strong>
+                                ₹ <span id="unitPriceText">
+                                @Model.UnitPrice
+                            </span>
+                        </strong>
+                    </div>
+
+                    <div class="price-row">
+                        <span>Quantity</span>
+
+                        <strong id="qtyText">
+                            1
+                        </strong>
+                    </div>
+
+                    <div class="price-row">
+                        <span>Original Amount</span>
+
+                        <strong>
+                            ₹ <span id="originalAmount">
+                            @Model.UnitPrice
+                        </span>
+                    </strong>
+                </div>
+
+                <div class="price-row discount-row">
+                    <span>
+                        Discount
+                        (@Model.DiscountPercent%)
+                    </span>
+
+                    <strong>
+                        - ₹
+                        <span id="discountAmount">
+                            @Model.DiscountAmount
+                        </span>
+                    </strong>
+                </div>
+
+                <hr />
+
+                <div class="price-row total-row">
+                    <span>
+                        Final Amount
+                    </span>
+
+                    <strong class="text-success fs-5">
+                        ₹
+                        <span id="finalAmount">
+                            @Model.FinalAmount
+                        </span>
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ADDRESS -->
+        <div class="mt-4">
+
+            <label class="form-label fw-semibold">
+                Address
+            </label>
+
+            <textarea class="form-control"
+                      asp-for="Address"
+                      id="Address"
+                      rows="4"
+                      required></textarea>
+
+        </div>
+
+        <button type="submit"
+                id="submitBtn"
+                class="btn btn-dark rounded-pill mt-4 w-100 py-3">
+
+            Confirm Booking
+
+        </button>
+
+    </form>
+
+</div>
+
+</div>
+
+</section>
+
+<style>
+
+    .booking-card {
+        border-radius: 28px;
+    }
+
+    .form-control {
+        border-radius: 14px;
+        padding: 12px 16px;
+    }
+
+    /* Coupon Card */
+    .coupon-card {
+        background: #fff;
+        border-radius: 26px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.08);
+        border: 1px solid #efefef;
+    }
+
+    .coupon-badge {
+        background: #198754;
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 40px;
+        font-weight: 700;
+    }
+
+    .price-box {
+        background: #fafafa;
+        border-radius: 20px;
+        padding: 20px;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        font-size: 15px;
+    }
+
+    .discount-row {
+        color: #198754;
+    }
+
+    .total-row {
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+    $(document).ready(function () {
+
+    let today = new Date();
+    let todayString =
+    today.toISOString().split('T')[0];
+
+    $('#ServiceDate')
+    .attr('min', todayString)
+    .val(todayString);
+
+    // update time min depending on selected date and current time
+    function updateTimeMin() {
+        let selectedDate = $('#ServiceDate').val();
+        let now = new Date();
+
+        // business hours
+        const open = { h: 7, m: 0 };
+        const close = { h: 22, m: 0 };
+
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+        // if selected date is today, set minimum time to current time (rounded to next minute)
+        if (selectedDate === todayString) {
+            // if current time is before opening, min is opening
+            if (now.getHours() < open.h) {
+                $('#ServiceTime').attr('min', pad(open.h) + ':00');
+            }
+            else if (now.getHours() >= close.h) {
+                // no slots available today, move date to tomorrow
+                let tomorrow = new Date(now);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                let tStr = tomorrow.toISOString().split('T')[0];
+                Swal.fire('No slots', 'No time slots available for today. Please choose another date.', 'info');
+                $('#ServiceDate').val(tStr).trigger('change');
+                todayString = tStr; // update local todayString for further comparisons
+                // set min to opening for tomorrow
+                $('#ServiceTime').attr('min', pad(open.h) + ':00');
+            }
+            else {
+                // set min to current time rounded up to next minute
+                let minHour = now.getHours();
+                let minMin = now.getMinutes();
+                // add one minute to avoid selecting current moment
+                minMin += 1;
+                if (minMin >= 60) { minHour += 1; minMin = 0; }
+                // if minHour reaches or passes close, treat as no slots
+                if (minHour >= close.h) {
+                    let tomorrow = new Date(now);
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    let tStr = tomorrow.toISOString().split('T')[0];
+                    Swal.fire('No slots', 'No time slots available for today. Please choose another date.', 'info');
+                    $('#ServiceDate').val(tStr).trigger('change');
+                    todayString = tStr;
+                    $('#ServiceTime').attr('min', pad(open.h) + ':00');
+                }
+                else {
+                    $('#ServiceTime').attr('min', pad(minHour) + ':' + pad(minMin));
+                }
+            }
+        }
+        else {
+            // not today, allow from opening hour
+            $('#ServiceTime').attr('min', pad(open.h) + ':00');
+        }
+    }
+
+    // call on load and when date changes
+    updateTimeMin();
+    $('#ServiceDate').on('change', function () { updateTimeMin(); });
+
+    let unitPrice =
+    parseFloat('@Model.UnitPrice');
+
+    let discountPercent =
+    parseFloat('@Model.DiscountPercent');
+
+    // ==========================
+    // UPDATE PRICE
+    // ==========================
+    function updateTotal() {
+
+    let qty =
+    parseInt($('#Quantity').val()) || 1;
+
+    let original =
+    qty * unitPrice;
+
+    let discount =
+    original * discountPercent / 100;
+
+    let final =
+    original - discount;
+
+    $('#qtyText').text(qty);
+    $('#originalAmount')
+    .text(original.toFixed(2));
+
+    $('#discountAmount')
+    .text(discount.toFixed(2));
+
+    $('#finalAmount')
+    .text(final.toFixed(2));
+
+    $('#TotalAmount')
+    .val(final.toFixed(2));
+    }
+
+    $('#Quantity')
+    .on('input', updateTotal);
+
+    updateTotal();
+
+    // PHONE
+    $('#PhoneNumber').on('input', function () {
+
+    this.value =
+    this.value.replace(/[^0-9]/g, '');
+
+    if (this.value.length > 10) {
+    this.value =
+    this.value.slice(0, 10);
+    }
+    });
+
+    function validateTime(time) {
+
+    if (!time) return false;
+
+    // convert HH:MM to minutes since midnight
+    function toMinutes(t) {
+        var parts = t.split(':');
+        return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+    }
+
+    let selectedDate = $('#ServiceDate').val();
+    let minAttr = $('#ServiceTime').attr('min') || '07:00';
+    let maxAttr = $('#ServiceTime').attr('max') || '22:00';
+
+    let selMin = toMinutes(minAttr);
+    let selMax = toMinutes(maxAttr);
+    let selTime = toMinutes(time);
+
+    // if selected date is today, ensure selected time is not earlier than the dynamic min
+    if (selectedDate === todayString) {
+        return selTime >= selMin && selTime <= selMax;
+    }
+
+    // otherwise just ensure within business hours
+    return selTime >= toMinutes('07:00') && selTime <= toMinutes('22:00');
+    }
+
+    // prevent selecting a time earlier than min on change
+    $('#ServiceTime').on('change', function () {
+        var t = $(this).val();
+        if (!validateTime(t)) {
+            Swal.fire('Invalid time', 'Selected time is not available. Please choose a later time.', 'error');
+            $(this).val('');
+        }
+    });
+
+    $('#bookingForm')
+    .on('submit', function (e) {
+
+    e.preventDefault();
+
+    let phone =
+    $('#PhoneNumber').val();
+
+    let address =
+    $('#Address').val();
+
+    let time =
+    $('#ServiceTime').val();
+
+    if (phone.length !== 10) {
+    Swal.fire(
+    'Error',
+    'Phone must be 10 digits',
+    'error'
+    );
+    return;
+    }
+
+    if (!validateTime(time)) {
+    Swal.fire(
+    'Error',
+    'Invalid time',
+    'error'
+    );
+    return;
+    }
+
+    if (!address.trim()) {
+    Swal.fire(
+    'Error',
+    'Address required',
+    'error'
+    );
+    return;
+    }
+
+    $('#submitBtn')
+    .prop('disabled', true)
+    .text('Processing...');
+
+    $.ajax({
+
+    url: $(this).attr('action'),
+    type: 'POST',
+    data: $(this).serialize(),
+
+    headers: {
+    'X-Requested-With':
+    'XMLHttpRequest'
+    },
+
+    success: function (response) {
+
+    if (
+    response.success &&
+    response.redirectUrl
+    ) {
+    window.location.href =
+    response.redirectUrl;
+    }
+    },
+
+    error: function () {
+
+    Swal.fire(
+    'Error',
+    'Booking failed',
+    'error'
+    );
+
+    $('#submitBtn')
+    .prop('disabled', false)
+    .text('Confirm Booking');
+    }
+
+    });
+
+    });
+
+    });
+
+</script>

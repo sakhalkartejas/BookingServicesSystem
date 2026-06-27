@@ -1,0 +1,376 @@
+﻿@model List<BookingService.Models.ViewModels.UserViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+        <h3 class="fw-bold mb-0">
+
+            Manage Users
+
+        </h3>
+
+        <!-- SEARCH -->
+        <input type="text"
+               id="userSearch"
+               class="form-control w-25"
+               placeholder="Search Users..." />
+
+    </div>
+
+    <!-- USERS TABLE -->
+
+    <div class="table-card p-3 shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Image</th>
+
+                        <th>Name</th>
+
+                        <th>Email</th>
+
+                        <th>Phone</th>
+
+                      @*   <th>City</th> *@
+
+                        <th>Status</th>
+
+                        <th width="280">
+
+                            Actions
+
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <!-- IMAGE -->
+
+                                <td>
+
+                                    @if (!string.IsNullOrEmpty(item.ProfileImage))
+                                    {
+                                        <img src="~/ProfileImages/@item.ProfileImage"
+                                             width="50"
+                                             height="50"
+                                             style="border-radius:50%;
+                                        object-fit:cover;
+                                        border:2px solid #e5e7eb;" />
+                                    }
+                                    else
+                                    {
+                                        <img src="~/images/no-image.png"
+                                             width="50"
+                                             height="50"
+                                             style="border-radius:50%;
+                                        object-fit:cover;
+                                        border:2px solid #e5e7eb;" />
+                                    }
+
+                                </td>
+
+                                <!-- NAME -->
+
+                                <td>
+
+                                    <span class="fw-semibold text-dark">
+
+                                        @item.FullName
+
+                                    </span>
+
+                                </td>
+
+                                <!-- EMAIL -->
+
+                                <td>
+
+                                    @item.Email
+
+                                </td>
+
+                                <!-- PHONE -->
+
+                                <td>
+
+                                    @item.PhoneNumber
+
+                                </td>
+
+                                <!-- CITY -->
+
+                                @* <td>
+
+                                    @item.City
+
+                                </td> *@
+
+                                <!-- STATUS -->
+
+                                <td>
+
+                                    @if (item.Status == "Active")
+                                    {
+                                        <span class="badge bg-success px-3 py-2 rounded-pill">
+
+                                            Active
+
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger px-3 py-2 rounded-pill">
+
+                                            Blocked
+
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <!-- ACTIONS -->
+
+                                <td>
+
+                                    <div class="d-flex gap-2 flex-wrap">
+
+                                        <!-- VIEW DETAILS -->
+
+                                        <a asp-controller="Admin"
+                                               asp-action="UserDetails"
+                                               asp-route-id="@item.UserId"
+                                               class="btn btn-primary btn-sm">
+
+                                            <i class="fa-solid fa-eye"></i>
+
+                                            Details
+
+                                        </a>
+
+                                        <!-- BLOCK / UNBLOCK -->
+                                        @if (item.Status == "Active")
+                                        {
+                                            <button type="button"
+                                                    onclick="confirmBlock(@item.UserId)"
+                                                    class="btn btn-warning btn-sm">
+
+                                                <i class="fa-solid fa-ban"></i>
+
+                                                Block
+
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    onclick="confirmUnblock(@item.UserId)"
+                                                    class="btn btn-dark btn-sm">
+
+                                                <i class="fa-solid fa-unlock"></i>
+
+                                                Unblock
+
+                                            </button>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="7"
+                                class="text-center py-5">
+
+                                <h5 class="text-muted">
+
+                                    No Users Found
+
+                                </h5>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SWEET ALERT -->
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- SEARCH SCRIPT -->
+
+<script>
+
+    document.getElementById("userSearch")
+    .addEventListener("keyup", function () {
+
+    let value =
+    this.value.toLowerCase();
+
+    let rows =
+    document.querySelectorAll("tbody tr");
+
+    rows.forEach((row) => {
+
+    row.style.display =
+    row.innerText.toLowerCase()
+    .includes(value)
+    ? ""
+    : "none";
+
+    });
+
+    });
+
+</script>
+
+<!-- BLOCK USER -->
+
+<script>
+
+    function confirmBlock(id)
+    {
+    Swal.fire({
+
+    title: 'Block User?',
+
+    text: "User will not be able to access account!",
+
+    icon: 'warning',
+
+    showCancelButton: true,
+
+    confirmButtonColor: '#d33',
+
+    cancelButtonColor: '#3085d6',
+
+    confirmButtonText: 'Yes, block'
+
+    }).then((result) => {
+
+    if (result.isConfirmed)
+    {
+    window.location.href =
+    '/Admin/BlockUser/' + id;
+    }
+
+    });
+    }
+
+</script>
+
+<!-- UNBLOCK USER -->
+
+<script>
+
+    function confirmUnblock(id)
+    {
+    Swal.fire({
+
+    title: 'Unblock User?',
+
+    text: "User access will be restored!",
+
+    icon: 'success',
+
+    showCancelButton: true,
+
+    confirmButtonColor: '#198754',
+
+    cancelButtonColor: '#6c757d',
+
+    confirmButtonText: 'Yes, unblock'
+
+    }).then((result) => {
+
+    if (result.isConfirmed)
+    {
+    window.location.href =
+    '/Admin/UnblockUser/' + id;
+    }
+
+    });
+    }
+
+</script>
+
+<!-- SUCCESS ALERT -->
+@if (TempData["success"] != null)
+{
+    <script>
+
+        Swal.fire({
+
+        icon: 'success',
+
+        title: 'Success',
+
+        text: '@TempData["success"]',
+
+        showConfirmButton: false,
+
+        timer: 2000
+
+        });
+
+    </script>
+}
+
+<!-- CUSTOM STYLE -->
+
+<style>
+
+    .table-hover tbody tr:hover {
+    background-color: #f8faff;
+    transition: 0.3s;
+    }
+
+    .table td,
+    .table th {
+    vertical-align: middle;
+    }
+
+    .table-card {
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid #e5e7eb;
+    }
+
+</style>

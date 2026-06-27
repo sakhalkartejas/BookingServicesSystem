@@ -1,0 +1,424 @@
+﻿@model List<BookingService.Models.ViewModels.BookingViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+        <h3 class="fw-bold mb-0">
+            Manage Bookings
+        </h3>
+
+        <!-- SEARCH & DATE RANGE FILTER -->
+        <div class="d-flex align-items-center gap-2">
+            <input type="text"
+                   id="bookingSearch"
+                   class="form-control"
+                   placeholder="Search bookings..."
+                   style="width:260px;border-radius:12px;" />
+
+            <input type="date" id="bookingFromDate" class="form-control form-control-sm" style="width:160px;border-radius:12px;" />
+            <input type="date" id="bookingToDate" class="form-control form-control-sm" style="width:160px;border-radius:12px;" />
+
+            <button id="bookingApplyDate" class="btn btn-primary btn-sm" style="border-radius:12px;">
+                <i class="bi bi-funnel me-1"></i> Apply
+            </button>
+        </div>
+
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="table-card p-3 shadow-sm">
+
+        <div class="table-responsive booking-table-scroll">
+
+            <table id="bookingsTable" class="table table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        @* <th>ID</th> *@
+                        <th>User</th>
+                        <th>Provider</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Booking</th>
+                        <th>Payment</th>
+                        <th width="280">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+
+                               @*  <td class="fw-semibold">#@item.BookingId</td> *@
+
+                                <td>@item.UserName</td>
+
+                                <td>@(string.IsNullOrWhiteSpace(item.ProviderName) ? "Not Assigned" : item.ProviderName)</td>
+
+                                <td>@item.ServiceName</td>
+
+                                <td data-date="@item.ServiceDate?.ToString("yyyy-MM-dd")">@item.ServiceDate?.ToString("dd MMM yyyy")</td>
+
+                                <td>₹@item.TotalAmount</td>
+
+                                <!-- BOOKING STATUS -->
+                                <td>
+                                    @{ var s = (item.BookingStatus ?? "").Replace(" ", ""); }
+
+                                    @if (s == "Completed" || s == "Paid")
+                                    {
+                                        <span class="badge bg-success px-3 py-2 rounded-pill">Completed</span>
+                                    }
+                                    else if (s == "Pending")
+                                    {
+                                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Pending</span>
+                                    }
+                                    else if (s == "Accepted")
+                                    {
+                                        <span class="badge bg-primary px-3 py-2 rounded-pill">Accepted</span>
+                                    }
+                                    else if (s == "InProgress")
+                                    {
+                                        <span class="badge bg-info px-3 py-2 rounded-pill">In Progress</span>
+                                    }
+                                    else if (s == "WaitingForCustomerConfirmation")
+                                    {
+                                        <span class="badge bg-secondary px-3 py-2 rounded-pill">Waiting Confirmation</span>
+                                    }
+                                    else if (s == "Rejected")
+                                    {
+                                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Rejected</span>
+                                    }
+                                    else if (s == "Dispute")
+                                    {
+                                        <span class="badge bg-danger px-3 py-2 rounded-pill">Dispute</span>
+                                    }
+                                    else if (s == "Cancelled")
+                                    {
+                                        <span class="badge bg-danger px-3 py-2 rounded-pill">Cancelled</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary px-3 py-2 rounded-pill">@item.BookingStatus</span>
+                                    }
+                                </td>
+
+                                <!-- PAYMENT -->
+                                <td>
+                                    @if (item.PaymentStatus == "Paid")
+                                    {
+                                        <span class="badge bg-success px-3 py-2 rounded-pill">
+                                            Paid
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger px-3 py-2 rounded-pill">
+                                            Unpaid
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- ACTIONS -->
+                                <td>
+                                    <div class="d-flex gap-2 flex-wrap">
+
+                                        <!-- VIEW -->
+                                        <a asp-action="BookingDetails"
+                                               asp-route-id="@item.BookingId"
+                                               class="btn btn-primary btn-sm">
+                                            <i class="fa-solid fa-eye"></i>
+                                            View
+                                        </a>
+
+                                        <!-- INVOICE -->
+                                        <a asp-action="GenerateInvoice"
+                                               asp-route-id="@item.BookingId"
+                                               class="btn btn-warning btn-sm"
+                                               onclick="showInvoiceSuccess()">
+                                            <i class="fa-solid fa-file-pdf"></i>
+                                            Invoice
+                                        </a>
+
+                                        <!-- CANCEL -->
+                                        @if (item.BookingStatus != "Cancelled")
+                                        {
+                                            <button type="button"
+                                                    onclick="confirmCancel(@item.BookingId)"
+                                                    class="btn btn-danger btn-sm">
+                                                <i class="fa-solid fa-xmark"></i>
+                                                Cancel
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-secondary btn-sm" disabled>
+                                                Cancelled
+                                            </button>
+                                        }
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <h5 class="text-muted">No Bookings Found</h5>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SWEET ALERT -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- SEARCH -->
+<script>
+    document.getElementById("bookingSearch")
+    .addEventListener("keyup", function () {
+
+    let value = this.value.toLowerCase();
+    let rows = document.querySelectorAll("tbody tr");
+
+    rows.forEach(row => {
+    row.style.display =
+    row.innerText.toLowerCase().includes(value)
+    ? ""
+    : "none";
+    });
+
+    });
+</script>
+
+<script>
+    // date filter for bookings
+    // date range filter for bookings (uses data-date attribute in yyyy-MM-dd)
+    document.getElementById('bookingApplyDate').addEventListener('click', function () {
+        applyBookingAdminDateRange();
+    });
+
+    function applyBookingAdminDateRange() {
+        const rows = document.querySelectorAll('#bookingsTable tbody tr');
+        const from = document.getElementById('bookingFromDate').value;
+        const to = document.getElementById('bookingToDate').value;
+
+        rows.forEach(row => {
+            const dateCell = row.querySelector('td[data-date]');
+            if (!dateCell) return;
+
+            const dateVal = dateCell.getAttribute('data-date');
+            if (!dateVal) { row.style.display = 'none'; return; }
+
+            if (!from && !to) {
+                // default: show only current date
+                const today = new Date().toISOString().slice(0, 10);
+                row.style.display = dateVal === today ? '' : 'none';
+                return;
+            }
+
+            if (from && !to) {
+                row.style.display = dateVal >= from ? '' : 'none';
+                return;
+            }
+
+            if (!from && to) {
+                row.style.display = dateVal <= to ? '' : 'none';
+                return;
+            }
+
+            // both from and to provided
+            row.style.display = (dateVal >= from && dateVal <= to) ? '' : 'none';
+        });
+
+        // show message if no visible rows for today's filter
+        const visible = Array.from(rows).filter(r => r.style.display !== 'none');
+        // remove any existing client-side no-data row
+        const existing = document.querySelector('#bookingsTable tbody tr.no-data-client');
+        if (existing) existing.remove();
+
+        if (visible.length === 0) {
+            const fromVal = document.getElementById('bookingFromDate').value;
+            const toVal = document.getElementById('bookingToDate').value;
+            const tbody = document.querySelector('#bookingsTable tbody');
+            const thCount = document.querySelectorAll('#bookingsTable thead th').length || 8;
+            const tr = document.createElement('tr');
+            tr.className = 'no-data-client text-center';
+            const td = document.createElement('td');
+            td.colSpan = thCount;
+
+            if (!fromVal && !toVal) {
+                td.innerText = 'For today there is no any bookings yet';
+            } else {
+                td.innerText = 'No bookings found for the selected date range';
+            }
+
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+        }
+    }
+</script>
+<script>
+    // apply initial filter to show only today's bookings by default
+    (function () {
+        try {
+            // on load, with no range selected, show today's bookings only
+            const from = document.getElementById('bookingFromDate');
+            const to = document.getElementById('bookingToDate');
+            if (from && to && !from.value && !to.value) {
+                applyBookingAdminDateRange();
+            }
+        } catch { }
+    })();
+</script>
+
+<!-- CANCEL BOOKING -->
+<script>
+
+    function confirmCancel(id) {
+
+    Swal.fire({
+    title: 'Cancel Booking?',
+    text: "This action cannot be undone!",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Yes, cancel'
+    }).then((result) => {
+
+    if (result.isConfirmed) {
+    window.location.href = '/Admin/CancelBooking/' + id;
+    }
+    });
+
+    }
+
+</script>
+
+<!-- INVOICE SUCCESS -->
+<script>
+
+    function showInvoiceSuccess() {
+
+    Swal.fire({
+    icon: 'success',
+    title: 'Invoice Downloaded',
+    text: 'Your invoice has been generated successfully!',
+    timer: 2000,
+    showConfirmButton: false
+    });
+
+    }
+
+</script>
+
+<!-- SUCCESS ALERT FROM SERVER -->
+@if (TempData["success"] != null)
+{
+    <script>
+        Swal.fire({
+        icon: 'success',
+        title: 'Success',
+        text: '@TempData["success"]',
+        timer: 2000,
+        showConfirmButton: false
+        });
+    </script>
+}
+
+<!-- STYLE -->
+<style>
+
+    .table-hover tbody tr:hover {
+    background-color: #f8faff;
+    transition: 0.3s;
+    }
+
+    .table-card {
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid #e5e7eb;
+    }
+
+</style>
+
+<style>
+
+    .table-card {
+    background: #fff;
+    border-radius: 18px;
+    border: 1px solid #e5e7eb;
+    }
+
+    /* TABLE SCROLL */
+
+    .booking-table-scroll {
+    max-height: 650px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 12px;
+    }
+
+    /* STICKY HEADER */
+
+    .booking-table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #f8f9fa !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,.05);
+    }
+
+    /* HOVER EFFECT */
+
+    .table-hover tbody tr:hover {
+    background-color: #f8faff;
+    transition: .3s;
+    }
+
+    /* SCROLLBAR */
+
+    .booking-table-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    }
+
+    .booking-table-scroll::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+    }
+
+    .booking-table-scroll::-webkit-scrollbar-thumb {
+    background: #bdbdbd;
+    border-radius: 10px;
+    }
+
+    .booking-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: #8f8f8f;
+    }
+
+</style>

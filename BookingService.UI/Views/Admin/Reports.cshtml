@@ -1,0 +1,292 @@
+﻿@model BookingService.Models.ViewModels.ReportViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-2">
+
+    <!-- PAGE TITLE -->
+
+    <div class="mb-3">
+
+        <h3 class="fw-bold mb-0">
+            Reports & Analytics
+        </h3>
+
+    </div>
+
+    <!-- CHARTS -->
+
+    <div class="row g-3">
+
+        <!-- REVENUE CHART -->
+
+        <div class="col-lg-6">
+
+            <div class="table-card p-3 rounded-4 shadow-sm h-100">
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+
+                    <h6 class="fw-bold mb-0">
+                        Revenue Analytics
+                    </h6>
+
+                    <span class="badge bg-success rounded-pill">
+                        Monthly Growth
+                    </span>
+
+                </div>
+
+                <div style="height:280px;">
+
+                    <canvas id="revenueChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- BOOKING CHART -->
+
+        <div class="col-lg-6">
+
+            <div class="table-card p-3 rounded-4 shadow-sm h-100">
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+
+                    <h6 class="fw-bold mb-0">
+                        Booking Analytics
+                    </h6>
+
+                    <span class="badge bg-primary rounded-pill">
+                        Live Statistics
+                    </span>
+
+                </div>
+
+                <div style="height:280px;">
+
+                    <canvas id="bookingChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- BOTTOM ANALYTICS -->
+
+    <div class="row mt-3 g-3">
+
+        <!-- CURRENT REVENUE -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="table-card p-4 rounded-4 shadow-sm text-center h-100">
+
+                <i class="fa fa-wallet fa-2x text-success mb-3"></i>
+
+                <h6 class="text-muted mb-2">
+                    Current Revenue
+                </h6>
+
+                <h2 class="fw-bold text-success mb-0">
+                    ₹@Model.TotalRevenue
+                </h2>
+
+            </div>
+
+        </div>
+
+        <!-- PREDICTED -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="table-card p-4 rounded-4 shadow-sm text-center h-100">
+
+                <i class="fa fa-chart-line fa-2x text-primary mb-3"></i>
+
+                <h6 class="text-muted mb-2">
+                    Predicted Next Month
+                </h6>
+
+                <h2 class="fw-bold text-primary mb-0">
+                    ₹@(Model.TotalRevenue + 10000)
+                </h2>
+
+            </div>
+
+        </div>
+
+        <!-- BOOKINGS -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="table-card p-4 rounded-4 shadow-sm text-center h-100">
+
+                <i class="fa fa-calendar-check fa-2x text-warning mb-3"></i>
+
+                <h6 class="text-muted mb-2">
+                    Expected Bookings
+                </h6>
+
+                <h2 class="fw-bold text-warning mb-0">
+                    @(Model.TotalBookings + 25)+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <!-- GROWTH -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="table-card p-4 rounded-4 shadow-sm text-center h-100">
+
+                <i class="fa fa-arrow-trend-up fa-2x text-danger mb-3"></i>
+
+                <h6 class="text-muted mb-2">
+                    Growth Rate
+                </h6>
+
+                <h2 class="fw-bold text-danger mb-0">
+                    +22%
+                </h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+     
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        // REVENUE CHART
+
+        const revenueCtx =
+        document.getElementById('revenueChart');
+
+        new Chart(revenueCtx, {
+
+        type: 'line',
+
+        data: {
+
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+
+        datasets: [{
+
+        label: 'Revenue',
+
+        data: [12000, 18000, 25000, 30000, 38000, @Model.TotalRevenue],
+
+        borderColor: '#198754',
+
+        backgroundColor: 'rgba(25,135,84,0.10)',
+
+        fill: true,
+
+        tension: 0.4,
+
+        pointRadius: 4,
+
+        borderWidth: 3
+
+        }]
+        },
+
+        options: {
+
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+        plugins: {
+
+        legend: {
+
+        display: false
+        }
+        },
+
+        scales: {
+
+        y: {
+
+        beginAtZero: true
+        }
+        }
+        }
+        });
+
+        // BOOKING CHART
+
+        const bookingCtx =
+        document.getElementById('bookingChart');
+
+        new Chart(bookingCtx, {
+
+        type: 'bar',
+
+        data: {
+
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+
+        datasets: [{
+
+        label: 'Bookings',
+
+        data: [20, 35, 50, 70, 95, @Model.TotalBookings],
+
+        backgroundColor: [
+        '#0d6efd',
+        '#3d8bfd',
+        '#6ea8fe',
+        '#9ec5fe',
+        '#cfe2ff',
+        '#084298'
+        ],
+
+        borderRadius: 8
+        }]
+        },
+
+        options: {
+
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+        plugins: {
+
+        legend: {
+
+        display: false
+        }
+        },
+
+        scales: {
+
+        y: {
+
+        beginAtZero: true
+        }
+        }
+        }
+        });
+
+    </script>
+
+}

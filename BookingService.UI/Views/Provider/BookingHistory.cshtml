@@ -1,0 +1,281 @@
+﻿
+@model List<BookingService.Models.ViewModels.ProviderBookingHistoryViewModel>
+
+@{
+    ViewData["Title"] = "Booking History";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+
+        <h3 class="fw-bold mb-0">
+            Booking History
+        </h3>
+
+        <input type="text"
+               id="searchBox"
+               class="form-control w-25"
+               placeholder="Search customer or service..." />
+
+    </div>
+
+    <!-- FILTERS -->
+    <div class="mb-4 d-flex flex-wrap gap-2">
+
+        <button class="btn btn-outline-dark btn-sm filter-btn active"
+                data-filter="all">
+            All
+        </button>
+
+        <button class="btn btn-outline-success btn-sm filter-btn"
+                data-filter="Completed">
+            Completed
+        </button>
+
+        <button class="btn btn-outline-danger btn-sm filter-btn"
+                data-filter="Cancelled">
+            Cancelled
+        </button>
+
+        <button class="btn btn-outline-warning btn-sm filter-btn"
+                data-filter="Rejected">
+            Rejected
+        </button>
+
+        <button class="btn btn-outline-secondary btn-sm filter-btn"
+                data-filter="Dispute">
+            Dispute
+        </button>
+
+    </div>
+
+    <!-- VERTICAL SCROLLER -->
+    <div class="history-scroll-container">
+
+        <!-- HISTORY GRID -->
+        <div class="row g-3" id="historyContainer">
+
+            @foreach (var item in Model)
+            {
+                <div class="col-md-4 history-card"
+                     data-status="@item.BookingStatus"
+                     data-search="@(item.CustomerName + " " + item.ServiceName)">
+
+                    <div class="card border-0 shadow-sm rounded-4 p-3 h-100 history-box">
+
+                        <!-- TOP -->
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+
+                            <h6 class="fw-bold mb-0">
+                                @item.ServiceName
+                            </h6>
+
+                            <span class="badge rounded-pill
+                                @(item.BookingStatus == "Completed" ? "bg-success" :
+                                                                    item.BookingStatus == "Cancelled" ? "bg-danger" :
+                                                                    item.BookingStatus == "Rejected" ? "bg-warning text-dark" :
+                                                                    item.BookingStatus == "Dispute" ? "bg-dark" :
+                                                                    "bg-secondary")">
+
+                                @item.BookingStatus
+                            </span>
+
+                        </div>
+
+                        <!-- INFO -->
+                        <p class="mb-1">
+                            <strong>Customer:</strong>
+                            @item.CustomerName
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Date:</strong>
+                            @(item.ServiceDate.ToString("dd MMM yyyy"))
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Time:</strong>
+                            @{ 
+                                string displayTime = item.ServiceTime ?? "-";
+                                if (!string.IsNullOrWhiteSpace(item.ServiceTime))
+                                {
+                                    if (TimeSpan.TryParse(item.ServiceTime, out var ts))
+                                    {
+                                        displayTime = DateTime.Today.Add(ts).ToString("h:mm tt");
+                                    }
+                                    else if (DateTime.TryParse(item.ServiceTime, out var dt))
+                                    {
+                                        displayTime = dt.ToString("h:mm tt");
+                                    }
+                                }
+
+                                @displayTime
+                            }
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Amount:</strong>
+                            ₹@item.Amount
+                        </p>
+
+                        <p class="text-muted small mt-2 mb-0">
+                            @item.Address
+                        </p>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div id="noResults"
+         class="text-center text-muted mt-5 d-none">
+
+        <h5>No matching bookings found</h5>
+
+    </div>
+
+</div>
+
+<style>
+
+    /* =========================
+           VERTICAL SCROLLER
+        ========================== */
+
+    .history-scroll-container {
+        max-height: 650px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 10px;
+    }
+
+        .history-scroll-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .history-scroll-container::-webkit-scrollbar-track {
+            background: #ececec;
+            border-radius: 20px;
+        }
+
+        .history-scroll-container::-webkit-scrollbar-thumb {
+            background: #198754;
+            border-radius: 20px;
+        }
+
+    /* CARD EFFECT */
+
+    .history-box {
+        transition: .3s ease;
+    }
+
+        .history-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,.12) !important;
+        }
+
+    /* FILTER ACTIVE */
+
+    .filter-btn.active {
+        background: #212529;
+        color: white !important;
+    }
+
+    /* RESPONSIVE */
+
+    @@media(max-width:768px) {
+
+        .history-scroll-container {
+            max-height: none;
+            overflow: visible;
+        }
+
+        #searchBox {
+            width: 100% !important;
+        }
+    }
+
+</style>
+
+@section scripts {
+
+    <script>
+
+        function applyFilters() {
+
+            let activeFilter =
+                document.querySelector(".filter-btn.active")
+                .getAttribute("data-filter");
+
+            let searchValue =
+                document.getElementById("searchBox")
+                .value.toLowerCase();
+
+            let visibleCount = 0;
+
+            document.querySelectorAll(".history-card")
+                .forEach(card => {
+
+                let status =
+                    card.getAttribute("data-status");
+
+                let text =
+                    card.getAttribute("data-search")
+                    .toLowerCase();
+
+                let matchFilter =
+                    (activeFilter === "all" ||
+                     status === activeFilter);
+
+                let matchSearch =
+                    text.includes(searchValue);
+
+                if (matchFilter && matchSearch) {
+
+                    card.style.display = "block";
+                    visibleCount++;
+
+                } else {
+
+                    card.style.display = "none";
+                }
+            });
+
+            document.getElementById("noResults")
+                .classList.toggle("d-none", visibleCount > 0);
+        }
+
+        // FILTER BUTTON CLICK
+        document.querySelectorAll(".filter-btn")
+            .forEach(btn => {
+
+            btn.addEventListener("click", function () {
+
+                document.querySelectorAll(".filter-btn")
+                    .forEach(b =>
+                        b.classList.remove("active"));
+
+                this.classList.add("active");
+
+                applyFilters();
+            });
+        });
+
+        // SEARCH
+        document.getElementById("searchBox")
+            .addEventListener("keyup", function () {
+
+            applyFilters();
+        });
+
+    </script>
+}
+

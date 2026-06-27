@@ -1,0 +1,354 @@
+﻿/* global site styles (sticky footer) */
+html, body {
+    height: 100%;
+    min-height: 100%;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* ensures body is at least full viewport height */
+}
+
+main {
+    flex: 1 0 auto; /* main content expands to fill available space */
+}
+
+footer {
+    flex-shrink: 0; /* prevent footer from shrinking */
+    margin-top: auto; /* push footer to bottom when content is short */
+}
+
+/* ================= LOGO ================= */
+.logo-img {
+    height: 42px;
+}
+
+/* ================= NAVBAR ================= */
+nav {
+    padding: 10px 0;
+}
+
+.nav-link {
+    transition: 0.3s;
+    font-weight: 500;
+    color: #333 !important;
+}
+
+    .nav-link:hover {
+        color: #ff7a18 !important;
+    }
+
+/* ================= SEARCH BOX ================= */
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-box {
+    padding: 6px 35px 6px 12px;
+    border-radius: 25px;
+    border: 1px solid #ddd;
+    outline: none;
+    width: 200px;
+    background-color: #fff;
+    transition: 0.3s;
+}
+
+    .search-box:focus {
+        border-color: #ff7a18;
+        box-shadow: 0 0 6px rgba(255, 122, 24, 0.3);
+    }
+
+.search-icon {
+    position: absolute;
+    right: 12px;
+    color: gray;
+    font-size: 14px;
+    pointer-events: none;
+}
+
+/* ================= NOTIFICATION ================= */
+.btn.position-relative {
+    background: transparent;
+    border: none;
+}
+
+.btn.position-relative i {
+        color: #333;
+        transition: 0.3s;
+}
+
+.btn.position-relative:hover i {
+        color: #ff7a18;
+}
+
+.badge {
+    font-size: 10px;
+}
+
+/* ================= WELCOME TEXT ================= */
+.fw-semibold.text-dark {
+    font-size: 14px;
+    padding: 6px 12px;
+    background: #fff;
+    border-radius: 20px;
+    border: 1px solid #eee;
+}
+
+/* ================= 3 DOT MENU ================= */
+.bi-three-dots-vertical {
+    cursor: pointer;
+    color: #333;
+    transition: 0.3s;
+}
+
+    .bi-three-dots-vertical:hover {
+        color: #ff7a18;
+    }
+
+/* ================= logout btn ================= */
+/*.logout-btn {
+    border-radius: 50px;
+    padding: 6px 18px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #dc3545, #ff6b6b);
+    border: none;
+    color: white;
+    transition: 0.3s;
+}
+
+    .logout-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(220, 53, 69, 0.4);
+        color: white;
+    }
+
+    .logout-btn i {
+        margin-right: 6px;
+    }*/
+
+
+/* ================= OFFCANVAS SIDEBAR ================= */
+.offcanvas {
+    border-radius: 12px 0 0 12px;
+}
+
+.offcanvas-title {
+    font-weight: 600;
+}
+
+.list-group-item a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    display: block;
+    padding: 6px 0;
+    transition: 0.3s;
+}
+
+.list-group-item a:hover {
+        color: #ff7a18;
+        padding-left: 5px;
+}
+
+.list-group-item a.logout-btn {
+        border-radius: 50px;
+        padding: 6px 18px;
+        font-weight: 600;
+        background: linear-gradient(135deg, #dc3545, #ff6b6b);
+        border: none;
+        color: white !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: 0.3s;
+}
+
+.list-group-item a.logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(220, 53, 69, 0.4);
+            color: black !important;
+            padding-left: 18px; 
+}
+
+/* ================= FOOTER ================= */
+footer {
+    background: #111;
+    color: white;
+    padding: 40px 0 10px 0;
+    margin-top: 10px;
+}
+
+/* FOOTER LOGO */
+.footer-logo {
+    height: 45px;
+    margin-bottom: 10px;
+}
+
+/* FOOTER TEXT */
+.footer-text {
+    color: #bbb;
+}
+
+/* FOOTER LINKS */
+.footer-links {
+    list-style: none;
+    padding: 0;
+}
+
+    .footer-links li {
+        margin-bottom: 8px;
+    }
+
+    .footer-links a {
+        color: #bbb;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+        .footer-links a:hover {
+            color: #ff7a18;
+        }
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+
+    .search-box {
+        width: 140px;
+    }
+
+    .fw-semibold.text-dark {
+        display: none;
+    }
+}
+
+/* ================= Service Scroll ================= */
+.services-scroll {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+    /* Hide scrollbar but still scrollable */
+    .services-scroll::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .services-scroll::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 10px;
+    }
+
+/* Card hover effect */
+.service-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .service-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+/* ================= BOOKING CARD ================= */
+.booking-card {
+    transition: all 0.3s ease;
+}
+
+    .booking-card:hover {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15) !important;
+    }
+
+.booking-info {
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+    .booking-info div {
+        display: flex;
+        align-items: center;
+        padding: 6px 0;
+    }
+
+    .booking-info strong {
+        color: #333;
+        min-width: 100px;
+    }
+
+    .booking-info i {
+        min-width: 20px;
+    }
+
+/* OTP Status Badge */
+.otp-status-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #f9fafb 100%);
+    border-left: 4px solid #0d6efd;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 500;
+}
+
+    .otp-status-container i {
+        font-size: 16px;
+    }
+
+    .otp-status-container .badge {
+        padding: 8px 12px !important;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+/* ================= PAYMENT CARD ================= */
+.payment-card {
+    transition: all 0.3s ease;
+}
+
+    .payment-card:hover {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15) !important;
+    }
+
+/* ================= SCROLL CONTAINERS ================= */
+.bookings-scroll-container,
+.payments-scroll-container {
+    max-height: 800px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 5px;
+}
+
+/* Custom scrollbar styling - Webkit (Chrome, Safari, Edge) */
+.bookings-scroll-container::-webkit-scrollbar,
+.payments-scroll-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.bookings-scroll-container::-webkit-scrollbar-track,
+.payments-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.bookings-scroll-container::-webkit-scrollbar-thumb,
+.payments-scroll-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.bookings-scroll-container::-webkit-scrollbar-thumb:hover,
+.payments-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Firefox scrollbar */
+.bookings-scroll-container,
+.payments-scroll-container {
+    scrollbar-color: #888 #f1f1f1;
+    scrollbar-width: thin;
+}

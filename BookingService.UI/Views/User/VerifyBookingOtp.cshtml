@@ -1,0 +1,207 @@
+﻿@{
+    ViewData["Title"] = "OTP Verification";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<section class="py-5">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-md-5">
+
+                <div class="card shadow p-4 rounded-4">
+
+                    <h3 class="text-center mb-2 fw-bold">OTP Verification</h3>
+
+                    <p class="text-muted text-center mb-4">
+                        Enter the 4-digit OTP sent to your email
+                    </p>
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+
+                    @{
+                        var verifyAction = (string?)ViewBag.VerifyAction ?? "VerifyBookingOtp";
+                    }
+
+                    <form method="post" asp-action="@verifyAction" id="otpForm">
+
+                        <input type="hidden" name="bookingId" value="@ViewBag.BookingId" />
+                        <input type="hidden" name="otp" id="otp" />
+
+                        <!-- OTP BOXES -->
+                        <div class="d-flex justify-content-center gap-2 mb-3">
+
+                            @for (int i = 0; i < 4; i++)
+                            {
+                                <input type="text"
+                                       class="form-control text-center otp-box"
+                                       maxlength="1"
+                                       inputmode="numeric"
+                                       autocomplete="one-time-code"
+                                       style="width:55px; height:55px; font-size:20px;" />
+                            }
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100 rounded-pill">
+                            Verify OTP
+                        </button>
+
+                    </form>
+
+                    <!-- RESEND -->
+                    <div class="text-center mt-3">
+
+                        <button id="resendBtn"
+                                class="btn btn-link"
+                                disabled>
+                            Resend OTP (<span id="timer">60</span>s)
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function () {
+
+    const inputs = $(".otp-box");
+    const otpInput = $("#otp");
+
+    // ================= AUTO INPUT =================
+    inputs.on("input", function () {
+
+    let value = $(this).val();
+
+    if (value.length === 1) {
+    $(this).next(".otp-box").focus();
+    }
+
+    let otp = "";
+    inputs.each(function () {
+    otp += $(this).val();
+    });
+
+    otpInput.val(otp);
+    });
+
+    // BACKSPACE MOVE BACK
+    inputs.on("keydown", function (e) {
+    if (e.key === "Backspace" && $(this).val() === "") {
+    $(this).prev(".otp-box").focus();
+    }
+    });
+
+    // PASTE SUPPORT
+    inputs.first().on("paste", function (e) {
+
+    let paste = (e.originalEvent.clipboardData || window.clipboardData)
+    .getData("text")
+    .trim();
+
+    if (paste.length === 4) {
+
+    inputs.each(function (i) {
+    $(this).val(paste[i] || "");
+    });
+
+    otpInput.val(paste);
+    inputs.last().focus();
+    }
+    });
+
+    // ================= FORM VALIDATION =================
+    $("#otpForm").submit(function (e) {
+
+    if (otpInput.val().length !== 4) {
+    e.preventDefault();
+
+    Swal.fire({
+    icon: "warning",
+    title: "Invalid OTP",
+    text: "Please enter 4-digit OTP"
+    });
+
+    return false;
+    }
+
+    });
+
+    // ================= TIMER =================
+    let time = 60;
+    let interval = setInterval(function () {
+
+    time--;
+    $("#timer").text(time);
+
+    if (time <= 0) {
+    clearInterval(interval);
+    $("#resendBtn").prop("disabled", false).text("Resend OTP");
+    }
+
+    }, 1000);
+
+    // ================= RESEND OTP =================
+    $("#resendBtn").click(function () {
+
+    $(this).prop("disabled", true);
+
+    $.post("/User/ResendBookingOtp", function () {
+
+    Swal.fire({
+    icon: "success",
+    title: "OTP Sent",
+    text: "New OTP sent successfully"
+    });
+
+    location.reload();
+    });
+
+    });
+
+    });
+</script>
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        Swal.fire({
+        icon: 'success',
+        title: 'Success',
+        text: '@TempData["Success"]'
+        });
+    </script>
+}
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: '@TempData["Error"]'
+        });
+    </script>
+}

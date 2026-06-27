@@ -1,0 +1,215 @@
+﻿@model List<BookingService.Models.ViewModels.ReviewViewModel>
+
+@{
+    ViewData["Title"] = "My Reviews";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<section class="py-4">
+
+    <div class="page-container">
+
+        <!-- HEADER -->
+        <div class="content-card  mb-4 ">
+
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h2 class="fw-bold mb-1">My Reviews</h2>
+                    <p class="text-muted mb-0">View all your submitted reviews</p>
+                </div>
+
+                <a href="/User/Dashboard"
+                       class="btn btn-outline-dark rounded-pill px-4">
+                    <i class="fa-solid fa-arrow-left me-2"></i>
+                    Back
+                </a>
+
+            </div>
+
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-4">
+
+                @foreach (var item in Model)
+                {
+
+                    <div class="col-xl-4 col-lg-6">
+
+                        <div class="card border-0 shadow rounded-4 h-100 review-card">
+
+                            <div class="card-body p-4">
+
+                                <!-- HEADER -->
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+
+                                    <div>
+                                        <h5 class="fw-bold mb-1 text-dark">
+                                            @item.ServiceName
+                                        </h5>
+
+                                        <small class="text-muted">
+                                            Provider: <strong>@item.ProviderName</strong>
+                                        </small>
+                                    </div>
+
+                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fs-6">
+                                        @(item.Rating ?? 0) ★
+                                    </span>
+
+                                </div>
+
+                                <!-- STARS -->
+                                <div class="mb-3 fs-5">
+
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= (item.Rating ?? 0))
+                                        {
+                                            <i class="bi bi-star text-secondary" style="background:#ffc107;padding:4px;border-radius:6px;margin-right:6px;color:#fff"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star text-secondary" style="border:2px solid #d6d6d6;padding:4px;border-radius:6px;margin-right:6px"></i>
+                                        }
+                                    }
+
+                                </div>
+
+                                <!-- REVIEW TEXT -->
+                                <div class="review-box mb-3">
+
+                                    @if (!string.IsNullOrWhiteSpace(item.ReviewText))
+                                    {
+                                        <p class="mb-0 text-dark">
+                                            "@item.ReviewText"
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted mb-0">
+                                            No review text provided.
+                                        </p>
+                                    }
+
+                                </div>
+
+                                <!-- FOOTER -->
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <small class="text-muted">
+                                        <i class="fa-solid fa-calendar me-1"></i>
+                                        @(item.ReviewDate?.ToString("dd MMM yyyy") ?? "N/A")
+                                    </small>
+
+                                    <a href="/User/BookingDetails/@item.BookingId"
+                                           class="btn btn-sm btn-dark rounded-pill px-3">
+                                        View Booking
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="content-card text-center py-5">
+
+                <div class="mb-3">
+                    <i class="fa-solid fa-star fa-4x text-warning"></i>
+                </div>
+
+                <h4 class="fw-bold">No Reviews Found</h4>
+                <p class="text-muted">You haven’t submitted any reviews yet.</p>
+
+                <a href="/User/Bookings"
+                       class="btn btn-dark rounded-pill px-4 mt-2">
+                    Go To Bookings
+                </a>
+
+            </div>
+        }
+
+    </div>
+
+</section>
+
+<style>
+
+    .review-card {
+        transition: 0.3s ease;
+        background: #ffffff;
+    }
+
+        .review-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+    .review-box {
+        background: #f8f9fa;
+        border-radius: 18px;
+        padding: 18px;
+        min-height: 110px;
+        display: flex;
+        align-items: center;
+    }
+
+</style>
+
+<style>
+
+    .review-card {
+        transition: 0.3s ease;
+        background: #ffffff;
+        border-radius: 24px;
+        overflow: hidden;
+    }
+
+        .review-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+    /* REVIEW TEXT BOX */
+    .review-box {
+        background: #f8f9fa;
+        border-radius: 18px;
+        padding: 18px;
+        height: 140px; /* fixed height */
+        overflow-y: auto; /* vertical scroll */
+        overflow-x: hidden;
+        display: block;
+        scrollbar-width: thin;
+        scrollbar-color: #bdbdbd transparent;
+    }
+
+    /* CHROME SCROLLBAR */
+    .review-box::-webkit-scrollbar {
+            width: 6px;
+    }
+
+    .review-box::-webkit-scrollbar-track {
+            background: transparent;
+    }
+
+   .review-box::-webkit-scrollbar-thumb {
+            background: #c7c7c7;
+            border-radius: 20px;
+   }
+
+   .review-box::-webkit-scrollbar-thumb:hover {
+                background: #999;
+   }
+
+</style>
+

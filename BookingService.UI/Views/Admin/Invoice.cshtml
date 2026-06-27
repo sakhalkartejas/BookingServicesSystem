@@ -1,0 +1,28 @@
+﻿@model BookingService.Models.ViewModels.PaymentViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h3>Invoice</h3>
+
+    <div class="card p-4">
+
+        <p><b>Payment ID:</b> #@Model.PaymentId</p>
+        @* <p><b>User:</b> @Model.UserName</p> *@
+        <p><b>Booking:</b> #@Model.BookingId</p>
+        <p><b>Amount:</b> ₹@Model.Amount</p>
+        <p><b>Method:</b> @Model.PaymentMethod</p>
+        <p><b>Status:</b> @Model.PaymentStatus</p>
+        <p><b>Transaction:</b> @Model.TransactionId</p>
+        <p><b>Date:</b> @Model.PaymentDate?.ToString("dd MMM yyyy")</p>
+
+        <button onclick="window.print()" class="btn btn-success">
+            Print Invoice
+        </button>
+
+    </div>
+
+</div>

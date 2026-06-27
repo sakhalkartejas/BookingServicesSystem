@@ -1,0 +1,402 @@
+﻿@model BookingService.Models.ViewModels.ProviderDashboardViewModel
+
+@using BookingService.Models.ViewModels
+
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+
+    var upcomingBookings = (ViewBag.UpcomingBookings as List<ProviderUpcomingBookingViewModel>)
+        ?.OrderByDescending(b => b.BookingDate)
+        .Take(6)
+        .ToList();
+
+    var recentReviews = (ViewBag.RecentReviews as List<ProviderRecentReviewViewModel>)
+        ?.OrderByDescending(r => r.ReviewDate)
+        .Take(3)
+        .ToList();
+
+    var safeModel =
+        Model ?? new ProviderDashboardViewModel();
+}
+
+<div class="container py-4 provider-dashboard">
+
+    <!-- HEADER -->
+    <div class="dashboard-header mb-4 d-flex justify-content-between align-items-center flex-wrap">
+
+        <div>
+           @*  <h2 class="fw-bold mb-1">
+                Welcome, @safeModel.ProviderName 👋
+            </h2> *@
+
+            <p class="text-muted mb-0">
+                Manage bookings, earnings, attendance and services
+            </p>
+        </div>
+
+        <div class="dashboard-date">
+            <i class="bi bi-calendar-event me-2"></i>
+            @DateTime.Now.ToString("dddd, dd MMM yyyy")
+        </div>
+
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="row g-4">
+
+        <div class="col-lg-3 col-md-6">
+            <div class="provider-card">
+                <div>
+                    <span>Total Bookings</span>
+                    <h3>@safeModel.TotalBookings</h3>
+                </div>
+                <i class="bi bi-journal-check card-icon"></i>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="provider-card">
+                <div>
+                    <span>Pending Requests</span>
+                    <h3>@safeModel.PendingBookings</h3>
+                </div>
+                <i class="bi bi-hourglass-split card-icon"></i>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="provider-card">
+                <div>
+                    <span>Completed Services</span>
+                    <h3>@safeModel.CompletedBookings</h3>
+                </div>
+                <i class="bi bi-check-circle card-icon"></i>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="provider-card">
+                <div>
+                    <span>Cancelled</span>
+                    <h3>@safeModel.CancelledBookings</h3>
+                </div>
+                <i class="bi bi-x-circle card-icon"></i>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="provider-card">
+                <div>
+                    <span>Total Earnings</span>
+                    <h3>₹@safeModel.TotalEarnings</h3>
+                </div>
+                <i class="bi bi-cash-stack card-icon"></i>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="provider-card">
+                <div>
+                    <span>Today's Earnings</span>
+                    <h3>₹@safeModel.TodayEarnings</h3>
+                </div>
+                <i class="bi bi-wallet2 card-icon"></i>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+        <div class="provider-card">
+                <div>
+                    <span>Average Rating</span>
+                    <h3>@($"{safeModel.AverageRating:0.0}/5")</h3>
+                </div>
+                <i class="bi bi-star-fill card-icon"></i>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="provider-card">
+                <div>
+                    <span>Status</span>
+
+                    @if (safeModel.IsAvailable)
+                    {
+                        <h3 class="text-success">
+                            Available
+                        </h3>
+                    }
+                    else
+                    {
+                        <h3 class="text-danger">
+                            Offline
+                        </h3>
+                    }
+                </div>
+
+                <i class="bi bi-person-check card-icon"></i>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="dashboard-box mt-5">
+
+        <h4 class="fw-bold text-center mb-4">
+            Quick Actions
+        </h4>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <a href="/Provider/BookingRequests"
+                       class="quick-action-btn">
+
+                    <i class="bi bi-journal-check"></i>
+                    Booking Requests
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="/Provider/Availability"
+                       class="quick-action-btn">
+
+                    <i class="bi bi-calendar-check"></i>
+                    Availability
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="/Provider/Attendance"
+                       class="quick-action-btn">
+
+                    <i class="bi bi-clock-history"></i>
+                    Attendance
+                </a>
+            </div>
+@* 
+            <div class="col-md-3">
+                <a href="/Provider/GpsTracking"
+                       class="quick-action-btn">
+
+                    <i class="bi bi-geo-alt"></i>
+                    GPS Tracking
+                </a>
+            </div> *@
+
+        </div>
+
+    </div>
+
+    <!-- BOOKINGS + REVIEWS -->
+    <div class="row mt-4">
+
+        <!-- UPCOMING BOOKINGS -->
+        <div class="col-lg-8">
+
+            <div class="dashboard-box">
+
+                <h4 class="fw-bold mb-3">
+                    Upcoming Bookings
+                </h4>
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Service</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @if (upcomingBookings != null &&
+                                                             upcomingBookings.Any())
+                            {
+                                foreach (var item in upcomingBookings)
+                                {
+                                    <tr>
+                                        <td>@item.CustomerName</td>
+                                        <td>@item.ServiceName</td>
+                                        <td>
+                                            @item.BookingDate.ToString("dd MMM yyyy")
+                                        </td>
+                                        <td>
+                                            @{ 
+                                                var tsRaw = item.TimeSlot ?? string.Empty;
+                                                string displayTime = tsRaw;
+
+                                                if (!string.IsNullOrWhiteSpace(tsRaw))
+                                                {
+                                                    try
+                                                    {
+                                                        if (tsRaw.Contains("-"))
+                                                        {
+                                                            var parts = tsRaw.Split('-').Select(p => p.Trim()).ToArray();
+                                                            var formatted = new List<string>();
+                                                            foreach (var p in parts)
+                                                            {
+                                                                if (TimeSpan.TryParse(p, out var tspan))
+                                                                {
+                                                                    formatted.Add(DateTime.Today.Add(tspan).ToString("h:mm tt"));
+                                                                }
+                                                                else if (DateTime.TryParse(p, out var dt))
+                                                                {
+                                                                    formatted.Add(dt.ToString("h:mm tt"));
+                                                                }
+                                                                else
+                                                                {
+                                                                    formatted.Add(p);
+                                                                }
+                                                            }
+
+                                                            displayTime = string.Join(" - ", formatted);
+                                                        }
+                                                        else
+                                                        {
+                                                            var p = tsRaw.Trim();
+                                                            if (TimeSpan.TryParse(p, out var tspan))
+                                                            {
+                                                                displayTime = DateTime.Today.Add(tspan).ToString("h:mm tt");
+                                                            }
+                                                            else if (DateTime.TryParse(p, out var dt))
+                                                            {
+                                                                displayTime = dt.ToString("h:mm tt");
+                                                            }
+                                                            else
+                                                            {
+                                                                displayTime = p;
+                                                            }
+                                                        }
+                                                    }
+                                                    catch
+                                                    {
+                                                        // keep raw on error
+                                                        displayTime = tsRaw;
+                                                    }
+                                                }
+
+                                                @displayTime
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-warning">
+                                                @item.Status
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5"
+                                        class="text-center text-muted py-4">
+                                        No upcoming bookings
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RECENT REVIEWS -->
+        <div class="col-lg-4">
+
+            <div class="dashboard-box">
+
+                <h4 class="fw-bold mb-3">
+                    Recent Reviews
+                </h4>
+
+                @if (recentReviews != null &&
+                                     recentReviews.Any())
+                {
+                    foreach (var item in recentReviews)
+                    {
+                        <div class="review-box">
+
+                            <div class="d-flex justify-content-between">
+
+                                <strong>
+                                    @item.CustomerName
+                                </strong>
+
+                                <span class="text-warning">
+                                    ⭐ @item.Rating
+                                </span>
+
+                            </div>
+
+                            <p class="text-muted mb-1">
+                                @item.Comment
+                            </p>
+
+                            <small class="text-secondary">
+                                @item.ReviewDate.ToString("dd MMM yyyy")
+                            </small>
+
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">
+                        No reviews available
+                    </p>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        (function () {
+
+        var incomplete =
+        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            ViewBag.ProfileIncomplete ?? false
+        ));
+
+        if (incomplete) {
+
+        Swal.fire({
+        title: 'Create Profile',
+        text: 'Please complete your provider profile first.',
+        icon: 'warning',
+        confirmButtonText: 'Create Now',
+        allowOutsideClick: false
+        }).then(function (result) {
+
+        if (result.isConfirmed) {
+        window.location.href =
+        '/Provider/EditProfile';
+        }
+
+        });
+        }
+
+        })();
+    </script>
+}

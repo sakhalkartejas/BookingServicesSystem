@@ -1,0 +1,528 @@
+﻿
+@model List<BookingService.Models.ViewModels.ProviderActiveBookingViewModel>
+@using BookingService.Models.Enums
+@using BookingService.Helpers
+
+@{
+    ViewData["Title"] = "Active Bookings";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+@{
+    // Sort model by ServiceDate then by ServiceTime (ascending)
+    Func<string, TimeSpan> parseTimeForSort = (raw) =>
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return TimeSpan.MaxValue;
+
+        try
+        {
+            var s = raw.Trim();
+            // if a range like "13:00 - 14:00", sort by start time
+            if (s.Contains('-')) s = s.Split('-')[0].Trim();
+
+            if (TimeSpan.TryParse(s, out var ts)) return ts;
+
+            if (DateTime.TryParse(s, out var dt)) return dt.TimeOfDay;
+
+            // fallback: try to extract digits like HH:mm
+            var digits = new string(s.Where(c => char.IsDigit(c) || c == ':').ToArray());
+            if (TimeSpan.TryParse(digits, out var t2)) return t2;
+        }
+        catch { }
+
+        // place unparsable times at the end
+        return TimeSpan.MaxValue;
+    };
+
+    var sortedBookings = (Model ?? new List<BookingService.Models.ViewModels.ProviderActiveBookingViewModel>())
+        .OrderBy(b => b.ServiceDate)
+        .ThenBy(b => parseTimeForSort(b.ServiceTime))
+        .ToList();
+}
+
+
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">
+            Active Bookings
+        </h2>
+    </div>
+
+    <div class="card border-0 shadow-lg rounded-4">
+
+        <div class="card-body p-0">
+
+            <!-- TABLE SCROLLER -->
+            <div class="table-scroll-wrapper">
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle booking-table mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Service</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Address</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th class="text-center action-column">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @if (sortedBookings != null && sortedBookings.Any())
+                            {
+                                foreach (var item in sortedBookings)
+                                {
+                                    <tr>
+
+                                        <!-- CUSTOMER -->
+                                        <td class="fw-semibold">
+                                            @item.CustomerName
+                                        </td>
+
+                                        <!-- SERVICE -->
+                                        <td>
+                                            @item.ServiceName
+                                        </td>
+
+                                        <!-- DATE -->
+                                        <td>
+                                            @item.ServiceDate.ToString("dd MMM yyyy")
+                                        </td>
+
+                                        <!-- TIME -->
+                                        <td>
+                                            @{ 
+                                                var tsRaw = item.ServiceTime ?? string.Empty;
+                                                string displayTime = tsRaw;
+
+                                                if (!string.IsNullOrWhiteSpace(tsRaw))
+                                                {
+                                                    try
+                                                    {
+                                                        if (tsRaw.Contains("-"))
+                                                        {
+                                                            var parts = tsRaw.Split('-').Select(p => p.Trim()).ToArray();
+                                                            var formatted = new List<string>();
+                                                            foreach (var p in parts)
+                                                            {
+                                                                if (TimeSpan.TryParse(p, out var tspan))
+                                                                {
+                                                                    formatted.Add(DateTime.Today.Add(tspan).ToString("h:mm tt"));
+                                                                }
+                                                                else if (DateTime.TryParse(p, out var dt))
+                                                                {
+                                                                    formatted.Add(dt.ToString("h:mm tt"));
+                                                                }
+                                                                else
+                                                                {
+                                                                    formatted.Add(p);
+                                                                }
+                                                            }
+
+                                                            displayTime = string.Join(" - ", formatted);
+                                                        }
+                                                        else
+                                                        {
+                                                            var p = tsRaw.Trim();
+                                                            if (TimeSpan.TryParse(p, out var tspan))
+                                                            {
+                                                                displayTime = DateTime.Today.Add(tspan).ToString("h:mm tt");
+                                                            }
+                                                            else if (DateTime.TryParse(p, out var dt))
+                                                            {
+                                                                displayTime = dt.ToString("h:mm tt");
+                                                            }
+                                                            else
+                                                            {
+                                                                displayTime = p;
+                                                            }
+                                                        }
+                                                    }
+                                                    catch
+                                                    {
+                                                        displayTime = tsRaw;
+                                                    }
+                                                }
+
+                                                @displayTime
+                                            }
+                                        </td>
+
+                                        <!-- ADDRESS -->
+                                        <td class="address-column">
+                                            @item.Address
+                                        </td>
+
+                                        <!-- AMOUNT -->
+                                        <td>
+                                            <span class="amount-text">
+                                                ₹@item.Amount
+                                            </span>
+                                        </td>
+
+                                        <!-- STATUS -->
+                                        <td>
+
+                                            @{
+                                                var statusName = item.BookingStatus.ToString();
+                                                var normalized = statusName.Replace(" ", "");
+                                                string badgeClass = "bg-secondary";
+                                                string display = statusName;
+
+                                                switch (normalized)
+                                                {
+                                                    case "Pending":
+                                                        badgeClass = "bg-warning text-dark";
+                                                        break;
+
+                                                    case "Accepted":
+                                                        badgeClass = "bg-primary";
+                                                        break;
+
+                                                    case "InProgress":
+                                                        badgeClass = "bg-info text-dark";
+                                                        display = "In Progress";
+                                                        break;
+
+                                                    case "WaitingForCustomerConfirmation":
+                                                        badgeClass = "bg-warning text-dark";
+                                                        display = "Waiting Confirmation";
+                                                        break;
+
+                                                    case "Completed":
+                                                        badgeClass = "bg-success";
+                                                        break;
+
+                                                    case "Paid":
+                                                        badgeClass = "bg-success";
+                                                        break;
+
+                                                    case "Cancelled":
+                                                        badgeClass = "bg-danger";
+                                                        break;
+
+                                                    case "Rejected":
+                                                        badgeClass = "bg-dark";
+                                                        break;
+
+                                                    case "Dispute":
+                                                        badgeClass = "bg-danger";
+                                                        break;
+                                                }
+                                            }
+
+                                            <span class="badge rounded-pill px-3 py-2 @badgeClass">
+                                                @display
+                                            </span>
+
+                                        </td>
+
+                                        <!-- ACTIONS -->
+                                        <td>
+
+                                            <div class="action-buttons">
+
+                                                @if ((item.BookingStatus ?? "") == "Accepted")
+                                                {
+                                                    <button class="btn btn-success btn-sm action-btn"
+                                                            onclick="startService(@item.BookingId)">
+                                                        Start
+                                                    </button>
+                                                }
+
+                                                @if ((item.BookingStatus ?? "") == "InProgress")
+                                                {
+                                                    <button class="btn btn-primary btn-sm action-btn"
+                                                            onclick="completeService(@item.BookingId)">
+                                                        Complete
+                                                    </button>
+                                                }
+
+                                                @if (item.BookingStatus == "Accepted"
+                                                                                                    || item.BookingStatus == "InProgress")
+                                                {
+                                                    <a asp-controller="Provider"
+                                                           asp-action="GpsTracking"
+                                                           asp-route-bookingId="@item.BookingId"
+                                                           class="btn btn-outline-primary btn-sm action-btn">
+
+                                                        <i class="bi bi-geo-alt-fill me-1"></i>
+                                                        Track
+
+                                                    </a>
+
+                                                    <a asp-controller="Provider"
+                                                           asp-action="Chat"
+                                                           asp-route-bookingId="@item.BookingId"
+                                                           asp-route-userId="@item.CustomerId"
+                                                           class="btn btn-outline-secondary btn-sm action-btn position-relative">
+
+                                                        <i class="bi bi-chat-dots me-1"></i>
+                                                        Chat
+
+                                                        @if (item.UnreadCount > 0)
+                                                        {
+                                                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                                                @item.UnreadCount
+                                                            </span>
+                                                        }
+
+                                                    </a>
+                                                }
+
+                                                @if (item.BookingStatus == "Accepted" || item.BookingStatus == "InProgress")
+                                                {
+                                                    <button class="btn btn-outline-warning btn-sm action-btn btn-reschedule"
+                                                            data-booking-id="@item.BookingId">
+                                                        <i class="bi bi-calendar2-range me-1"></i>
+                                                        Reschedule
+                                                    </button>
+                                                }
+
+                                                @{
+                                                    var bs = (item.BookingStatus ?? "");
+                                                }
+
+                                                @if (bs != "Completed"
+                                                                                                    && bs != "Cancelled"
+                                                                                                    && bs != "Rejected")
+                                                {
+                                                    <button class="btn btn-danger btn-sm action-btn"
+                                                            onclick="cancelBooking(@item.BookingId)">
+                                                        Cancel
+                                                    </button>
+                                                }
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="8"
+                                        class="text-center py-5 text-muted">
+
+                                        No active bookings
+
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+        // action handlers for provider active bookings
+        function startService(id) {
+            $.post('/Provider/StartService', { bookingId: id }, function (res) {
+                if (res && res.success) {
+                    location.reload();
+                } else {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Error', res.message || 'Failed', 'error');
+                    } else {
+                        alert(res.message || 'Failed to start service');
+                    }
+                }
+            }).fail(function () {
+                if (typeof Swal !== 'undefined') Swal.fire('Error', 'Request failed', 'error'); else alert('Request failed');
+            });
+        }
+
+        function completeService(id) {
+            $.post('/Provider/CompleteService', { bookingId: id }, function (res) {
+                if (res && res.success) {
+                    location.reload();
+                } else {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Error', res.message || 'Failed', 'error');
+                    } else {
+                        alert(res.message || 'Failed to complete service');
+                    }
+                }
+            }).fail(function () {
+                if (typeof Swal !== 'undefined') Swal.fire('Error', 'Request failed', 'error'); else alert('Request failed');
+            });
+        }
+
+        function rescheduleBooking(id, btn) {
+            // btn is optional jQuery element for the button; used to remove the row on success
+            try {
+                const performRequest = () => {
+                    $.post('/Provider/RescheduleBooking', { bookingId: id }, function (res) {
+                        if (res && res.success) {
+                            // remove the row from the table if we have a button reference
+                            var $btn = btn instanceof jQuery ? btn : $('[data-booking-id="' + id + '"]');
+                            if ($btn && $btn.length) {
+                                var $tr = $btn.closest('tr');
+                                $tr.fadeOut(200, function () {
+                                    $(this).remove();
+
+                                    // if table is empty, append the empty row message
+                                    if ($('.booking-table tbody tr').length === 0) {
+                                        $('.booking-table tbody').append('<tr><td colspan="8" class="text-center py-5 text-muted">No active bookings</td></tr>');
+                                    }
+                                });
+                            } else {
+                                // fallback to reload
+                                location.reload();
+                            }
+
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire('Requested', res.message || 'Reschedule request sent', 'success');
+                            }
+                        } else {
+                            if (typeof Swal !== 'undefined') Swal.fire('Error', res.message || 'Failed to send reschedule request', 'error'); else alert(res.message || 'Failed to send reschedule request');
+                        }
+                    }).fail(function () { if (typeof Swal !== 'undefined') Swal.fire('Error', 'Request failed', 'error'); else alert('Request failed'); });
+                };
+
+                if (typeof Swal === 'undefined') {
+                    if (!confirm('Request reschedule? This will ask the customer to reschedule the booking. Continue?')) return;
+                    performRequest();
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Request reschedule?',
+                    text: 'This will ask the customer to reschedule the booking. Continue?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, request reschedule'
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+                    performRequest();
+                });
+            } catch (ex) {
+                console.error('rescheduleBooking error', ex);
+                if (typeof Swal !== 'undefined') Swal.fire('Error', 'Failed to send reschedule request', 'error'); else alert('Failed to send reschedule request');
+            }
+        }
+
+        function cancelBooking(id) {
+            if (typeof Swal === 'undefined') {
+                if (!confirm('Cancel booking? This action cannot be undone')) return;
+
+                $.post('/Provider/CancelBooking', { bookingId: id }, function (res) {
+                    if (res && res.success) location.reload(); else alert(res.message || 'Failed');
+                }).fail(function () { alert('Request failed'); });
+
+                return;
+            }
+
+            Swal.fire({
+                title: 'Cancel booking?',
+                text: 'This action cannot be undone',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, cancel it'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.post('/Provider/CancelBooking', { bookingId: id }, function (res) {
+                        if (res && res.success) {
+                            location.reload();
+                        } else {
+                            Swal.fire('Error', res.message || 'Failed', 'error');
+                        }
+                    }).fail(function () { Swal.fire('Error', 'Request failed', 'error'); });
+                }
+            });
+        }
+
+        // delegated handler for .btn-reschedule buttons
+        $(document).on('click', '.btn-reschedule', function (e) {
+            e.preventDefault();
+            var id = $(this).data('booking-id');
+            if (id) rescheduleBooking(id);
+        });
+
+    </script>
+}
+
+<style>
+
+    .table-scroll-wrapper {
+    max-height: 650px;
+    overflow-y: auto;
+    }
+
+    .table-scroll-wrapper::-webkit-scrollbar {
+    width: 8px;
+    }
+
+    .table-scroll-wrapper::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 20px;
+    }
+
+    .booking-table thead th {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 5;
+    }
+
+    .booking-table td,
+    .booking-table th {
+    vertical-align: middle;
+    padding: 18px;
+    }
+
+    .address-column {
+    min-width: 220px;
+    white-space: normal;
+    }
+
+    .amount-text {
+    color: #16a34a;
+    font-weight: 700;
+    font-size: 16px;
+    }
+
+    .action-column {
+    min-width: 280px;
+    }
+
+    .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    }
+
+    .action-btn {
+    min-width: 90px;
+    border-radius: 50px;
+    font-weight: 600;
+    }
+
+</style>
+

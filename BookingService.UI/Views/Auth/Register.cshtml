@@ -1,0 +1,183 @@
+﻿@model BookingService.UI.Models.ViewModels.RegisterViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>Register</title>
+    <link rel="icon" type="image/png" href="~/images/Q.png">
+
+    <!-- BOOTSTRAP -->
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- CUSTOM CSS -->
+    <link rel="stylesheet"
+          href="~/css/auth.css" />
+
+    <!-- SWEET ALERT -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <!-- LEFT SIDE -->
+        <div class="auth-left">
+
+            <div class="overlay"></div>
+
+            <div class="left-content">
+
+                <h1>QuickoServe</h1>
+
+                <p>
+                    Create your account and
+                    start booking services.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="auth-right">
+
+            <div class="auth-box">
+
+                <!-- CLOSE BUTTON -->
+                <a href="/"
+                       class="close-btn">
+                    ×
+                </a>
+
+                <h2>Create Account</h2>
+
+                <p class="auth-text">
+
+                    Already have an account?
+
+                    <a asp-controller="Auth"
+                           asp-action="Login">
+                        Login
+                    </a>
+
+                </p>
+
+                <!-- REGISTER FORM -->
+                <form method="post"
+                      autocomplete="off"
+                      novalidate>
+
+                    <!-- VALIDATION SUMMARY -->
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3">
+                    </div>
+
+                    <!-- FULL NAME -->
+                    <input asp-for="FullName"
+                           class="form-control auth-input"
+                           placeholder="Full Name"
+                           autocomplete="off" />
+
+                    <span asp-validation-for="FullName"
+                          class="text-danger"></span>
+
+                    <!-- EMAIL -->
+                    <input asp-for="Email"
+                           class="form-control auth-input"
+                           placeholder="Enter Email"
+                           autocomplete="off" />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+
+                    <!-- PASSWORD -->
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control auth-input"
+                           placeholder="Password"
+                           autocomplete="new-password" />
+
+                    <span asp-validation-for="Password"
+                          class="text-danger"></span>
+
+                    <!-- CONFIRM PASSWORD -->
+                    <input asp-for="ConfirmPassword"
+                           type="password"
+                           class="form-control auth-input"
+                           placeholder="Confirm Password"
+                           autocomplete="new-password" />
+
+                    <span asp-validation-for="ConfirmPassword"
+                          class="text-danger"></span>
+
+                    <!-- ROLE -->
+                    <select asp-for="Role"
+                            class="form-control auth-input">
+
+                        <option value="" selected disabled>
+                            Select Role
+                        </option>
+
+                        <option value="User">
+                            User
+                        </option>
+
+                        <option value="Provider">
+                            Provider
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="Role"
+                          class="text-danger"></span>
+
+                    <!-- BUTTON -->
+                    <button type="submit"
+                            class="auth-btn">
+                        SIGN UP
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @if (TempData["LoginError"] != null)
+    {
+        <script>
+
+            Swal.fire({
+            icon: 'error',
+            title: 'Credentials Not Found!',
+            text: 'Please Sign Up',
+            confirmButtonColor: '#ff9800'
+            });
+
+        </script>
+    }
+
+    <!-- VALIDATION SCRIPTS -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+</body>
+</html>

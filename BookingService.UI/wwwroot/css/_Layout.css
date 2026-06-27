@@ -1,0 +1,137 @@
+﻿
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Make page fill viewport and keep footer at bottom */
+html, body {
+    height: 100%;
+    min-height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* ensures body is at least full viewport height */
+}
+
+/* main content should expand to fill available space */
+main {
+    flex: 1 0 auto;
+}
+
+/* footer should not shrink and should sit at bottom */
+footer {
+    flex-shrink: 0;
+    margin-top: auto;
+}
+
+/* ================= LOGO ================= */
+.logo-img {
+    height: 40px;
+}
+
+/* ================= NAV HOVER ================= */
+nav {
+    padding: 10px;
+}
+.nav-link {
+    transition: 0.3s;
+}
+
+.nav-link:hover {
+    color: #ff7a18 !important;
+}
+
+
+
+/* ================= SEARCH BOX ================= */
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-box {
+    padding: 6px 20px 6px 12px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    outline: none;
+    width: 180px;
+    background-color: #fff;
+}
+
+.search-box:focus {
+        border-color: #f39c12;
+        box-shadow: 0 0 5px rgba(243, 156, 18, 0.4);
+}
+
+.search-icon {
+    position: absolute;
+    right: 12px;
+    color: gray;
+    font-size: 14px;
+    pointer-events: none;
+}
+
+/* ================= LOGIN BUTTON ================= */
+.login-btn {
+    border-radius: 50px;
+    padding: 6px 18px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #ff7a18, #ffb347);
+    border: none;
+    color: white;
+    transition: 0.3s;
+}
+
+    .login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(255, 122, 24, 0.4);
+    }
+
+/* ================= FOOTER ================= */
+footer {
+    background:#111;
+    color: white;
+    padding: 50px 0px 5px 0px;
+    margin-top: 40px;
+}
+
+/* FOOTER LOGO */
+.footer-logo {
+    height: 45px;
+    margin-bottom: 10px;
+}
+
+/* FOOTER TEXT */
+.footer-text {
+    color: #bbb;
+}
+
+/* SOCIAL ICONS */
+.social-icons {
+    font-size: 20px;
+    display: flex;
+    gap: 15px;
+}
+
+/* QUICK LINKS */
+.footer-links {
+    list-style: none;
+    padding: 0;
+}
+
+    .footer-links li {
+        margin-bottom: 8px;
+    }
+
+    .footer-links a {
+        color: #bbb;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+        .footer-links a:hover {
+            color: #f39c12;
+        }

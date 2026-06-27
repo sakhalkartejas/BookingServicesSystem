@@ -1,0 +1,207 @@
+﻿@model BookingService.Models.ViewModels.BookingViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+        <h3 class="fw-bold mb-0">
+            Booking Details
+        </h3>
+
+        <!-- BACK BUTTON -->
+        <a asp-controller="Admin"
+               asp-action="Bookings"
+               class="btn btn-outline-secondary rounded-pill px-4">
+
+            <i class="fa-solid fa-arrow-left"></i>
+            Back
+        </a>
+
+    </div>
+
+    <!-- DETAILS CARD -->
+    <div class="card shadow-sm border-0 p-4">
+
+        <div class="row g-3">
+
+            <!-- LEFT INFO -->
+            <div class="col-md-6">
+
+                <p class="mb-2">
+                    <span class="fw-semibold">Booking ID:</span>
+                    <span class="text-dark">#@Model.BookingId</span>
+                </p>
+
+                <p class="mb-2">
+                    <span class="fw-semibold">User:</span>
+                    @Model.UserName
+                </p>
+
+                <p class="mb-2">
+                    <span class="fw-semibold">Provider:</span>
+                    @Model.ProviderName
+                </p>
+
+                <p class="mb-2">
+                    <span class="fw-semibold">Service:</span>
+                    @Model.ServiceName
+                </p>
+
+            </div>
+
+            <!-- RIGHT INFO -->
+            <div class="col-md-6">
+
+                <p class="mb-2">
+                    <span class="fw-semibold">Date:</span>
+                    @Model.ServiceDate?.ToString("dd MMM yyyy")
+                </p>
+
+                <p class="mb-2">
+                    <span class="fw-semibold">Amount:</span>
+                    ₹@Model.TotalAmount
+                </p>
+
+                <p class="mb-2">
+                    <span class="fw-semibold">Status:</span>
+
+                    @if (Model.BookingStatus == "Completed")
+                    {
+                        <span class="badge bg-success px-3 py-2 rounded-pill">
+                            Completed
+                        </span>
+                    }
+                    else if (Model.BookingStatus == "Pending")
+                    {
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                            Pending
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger px-3 py-2 rounded-pill">
+                            Cancelled
+                        </span>
+                    }
+
+                </p>
+
+                <p class="mb-2">
+                    <span class="fw-semibold">Payment:</span>
+
+                    @if (Model.PaymentStatus == "Paid")
+                    {
+                        <span class="badge bg-success px-3 py-2 rounded-pill">
+                            Paid
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger px-3 py-2 rounded-pill">
+                            Unpaid
+                        </span>
+                    }
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <hr class="my-4" />
+
+        <!-- ACTION BUTTONS -->
+        <div class="d-flex gap-2 flex-wrap">
+
+            <!-- INVOICE -->
+            <a asp-action="GenerateInvoice"
+                   asp-route-id="@Model.BookingId"
+                   class="btn btn-warning">
+                <i class="fa-solid fa-file-pdf"></i>
+                Download Invoice
+            </a>
+
+            <!-- CANCEL -->
+            @if (Model.BookingStatus != "Cancelled")
+            {
+                <button class="btn btn-danger"
+                        onclick="confirmCancel(@Model.BookingId)">
+                    <i class="fa-solid fa-xmark"></i>
+                    Cancel Booking
+                </button>
+            }
+            else
+            {
+                <button class="btn btn-secondary" disabled>
+                    Cancelled
+                </button>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SWEET ALERT -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- CANCEL CONFIRM -->
+<script>
+
+    function confirmCancel(id) {
+
+    Swal.fire({
+    title: 'Cancel Booking?',
+    text: "This action cannot be undone!",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Yes, cancel'
+    }).then((result) => {
+
+    if (result.isConfirmed) {
+    window.location.href = '/Admin/CancelBooking/' + id;
+    }
+    });
+
+    }
+
+</script>
+
+<!-- SUCCESS ALERT -->
+@if (TempData["success"] != null)
+{
+    <script>
+
+        Swal.fire({
+        icon: 'success',
+        title: 'Success',
+        text: '@TempData["success"]',
+        timer: 2000,
+        showConfirmButton: false
+        });
+
+    </script>
+}
+
+<!-- STYLE -->
+<style>
+
+    .card {
+    border-radius: 16px;
+    background: #fff;
+    }
+
+    p {
+    font-size: 15px;
+    margin-bottom: 10px;
+    }
+
+</style>

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BookingService.DAL/BookingService.DAL.csproj" />
+  <Project Path="BookingService.Models/BookingService.Models.csproj" />
+  <Project Path="BookingService.UI/BookingService.UI.csproj" />
+</Solution>

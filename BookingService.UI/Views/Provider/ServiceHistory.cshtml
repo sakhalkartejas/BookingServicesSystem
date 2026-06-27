@@ -1,0 +1,473 @@
+﻿
+@model List<BookingService.Models.ViewModels.ProviderServiceHistoryViewModel>
+
+@{
+    ViewData["Title"] = "Service History";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+<div class="container py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header mb-4">
+
+        <h2 class="fw-bold mb-1">
+            Service History
+        </h2>
+
+        <p class="text-muted mb-0">
+            Completed and paid services history
+        </p>
+
+    </div>
+
+    <!-- FILTERS -->
+    <div class="card border-0 shadow-sm filter-card mb-4">
+
+        <div class="card-body">
+
+            <form method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label">
+                            Search
+                        </label>
+
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Customer or service..."
+                               value="@Context.Request.Query["search"]" />
+
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">
+                            Status
+                        </label>
+
+                        <select class="form-select"
+                                name="status">
+
+                            <option value="All">
+                                All
+                            </option>
+
+                            <option value="Completed"
+                                    selected="@(Context.Request.Query["status"] == "Completed")">
+                                Completed
+                            </option>
+
+                            <option value="Paid"
+                                    selected="@(Context.Request.Query["status"] == "Paid")">
+                                Paid
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">
+                            From Date
+                        </label>
+
+                        <input type="date"
+                               name="fromDate"
+                               class="form-control"
+                               value="@Context.Request.Query["fromDate"]" />
+
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">
+                            To Date
+                        </label>
+
+                        <input type="date"
+                               name="toDate"
+                               class="form-control"
+                               value="@Context.Request.Query["toDate"]" />
+
+                    </div>
+
+                    <div class="col-lg-3 d-flex align-items-end">
+
+                        <button class="btn btn-primary w-100">
+
+                            <i class="bi bi-funnel me-2"></i>
+                            Apply Filters
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- TABLE -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table align-middle mb-0 service-history-table">
+
+                    <!-- FIXED HEADER -->
+                    <thead>
+
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Date & Time</th>
+                            <th>Address</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Rating</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+                    <!-- SCROLLABLE DATA -->
+                    <tbody>
+
+                        @if (Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <span class="booking-id">
+                                            #@item.BookingId
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="fw-semibold">
+                                            @item.CustomerName
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @item.ServiceName
+                                    </td>
+
+                                    <td>
+
+                                        <div class="fw-semibold">
+                                            @item.ServiceDate.ToString("dd MMM yyyy")
+                                        </div>
+
+                                        <small class="text-muted">
+                                            @{ 
+                                                string displayTime = item.ServiceTime ?? "-";
+                                                if (!string.IsNullOrWhiteSpace(item.ServiceTime))
+                                                {
+                                                    try
+                                                    {
+                                                        var raw = item.ServiceTime.Trim();
+                                                        if (raw.Contains('-'))
+                                                        {
+                                                            var parts = raw.Split('-').Select(p => p.Trim()).ToArray();
+                                                            var formatted = new List<string>();
+                                                            foreach (var p in parts)
+                                                            {
+                                                                if (TimeSpan.TryParse(p, out var tspan))
+                                                                {
+                                                                    formatted.Add(DateTime.Today.Add(tspan).ToString("h:mm tt"));
+                                                                }
+                                                                else if (DateTime.TryParse(p, out var dt))
+                                                                {
+                                                                    formatted.Add(dt.ToString("h:mm tt"));
+                                                                }
+                                                                else
+                                                                {
+                                                                    formatted.Add(p);
+                                                                }
+                                                            }
+
+                                                            displayTime = string.Join(" - ", formatted);
+                                                        }
+                                                        else
+                                                        {
+                                                            if (TimeSpan.TryParse(raw, out var tspan))
+                                                                displayTime = DateTime.Today.Add(tspan).ToString("h:mm tt");
+                                                            else if (DateTime.TryParse(raw, out var dt))
+                                                                displayTime = dt.ToString("h:mm tt");
+                                                        }
+                                                    }
+                                                    catch
+                                                    {
+                                                        displayTime = item.ServiceTime ?? "-";
+                                                    }
+                                                }
+
+                                                @displayTime
+                                            }
+                                        </small>
+
+                                    </td>
+
+                                    <td class="address-cell">
+                                        @item.Address
+                                    </td>
+
+                                    <td>
+
+                                        <span class="amount-text">
+                                            ₹@item.Amount
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="badge payment-badge
+                                            @(item.PaymentStatus == "Paid"
+                                                                                              ? "paid"
+                                                                                              : "pending")">
+
+                                            @item.PaymentStatus
+
+                                        </span>
+
+                                        <div class="small text-muted mt-1">
+
+                                            @(item.PaymentDate?.ToString("dd MMM yyyy")
+                                                ?? "-")
+
+                                        </div>
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (item.Rating > 0)
+                                        {
+                                            <div class="rating-box">
+
+                                                <span class="star">
+                                                    ⭐
+                                                </span>
+
+                                                <span>
+                                                    @item.Rating/5
+                                                </span>
+
+                                            </div>
+
+                                            @if (!string.IsNullOrEmpty(item.ReviewText))
+                                            {
+                                                <small class="review-text">
+                                                    @item.ReviewText
+                                                </small>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                No Review
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="badge status-badge
+                                            @(item.BookingStatus == "Paid"
+                                                                                              ? "status-paid"
+                                                                                              : "status-completed")">
+
+                                            @item.BookingStatus
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+
+                                <td colspan="9"
+                                    class="text-center py-5">
+
+                                    <h5>
+                                        No Service History Found
+                                    </h5>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+    .page-header h2 {
+        color: #1e293b;
+    }
+
+    .filter-card {
+        border-radius: 18px;
+    }
+
+    .card {
+        border-radius: 22px;
+    }
+
+    /* TABLE */
+
+    .service-history-table {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+        .service-history-table thead,
+        .service-history-table tbody tr {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        /* FIX HEADER */
+
+        .service-history-table thead {
+            background: #f8fafc;
+        }
+
+        /* VERTICAL SCROLL ONLY DATA */
+
+        .service-history-table tbody {
+            display: block;
+            max-height: 550px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+            .service-history-table tbody::-webkit-scrollbar {
+                width: 8px;
+            }
+
+            .service-history-table tbody::-webkit-scrollbar-track {
+                background: #e5e7eb;
+                border-radius: 20px;
+            }
+
+            .service-history-table tbody::-webkit-scrollbar-thumb {
+                background: #2563eb;
+                border-radius: 20px;
+            }
+
+    .table th {
+        background: #f8fafc;
+        padding: 18px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .table td {
+        padding: 20px 18px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .booking-id {
+        background: #eff6ff;
+        color: #2563eb;
+        padding: 7px 14px;
+        border-radius: 50px;
+        font-weight: 700;
+    }
+
+    .amount-text {
+        font-weight: 700;
+        color: #059669;
+        font-size: 17px;
+    }
+
+    .payment-badge {
+        padding: 8px 14px;
+        border-radius: 30px;
+        font-size: 13px;
+    }
+
+    .paid {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .pending {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .status-badge {
+        border-radius: 30px;
+        padding: 8px 14px;
+    }
+
+    .status-completed {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .status-paid {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .rating-box {
+        font-weight: 700;
+    }
+
+    .review-text {
+        display: block;
+        max-width: 180px;
+        color: #64748b;
+        margin-top: 6px;
+    }
+
+    .address-cell {
+        max-width: 220px;
+        white-space: normal;
+    }
+
+    @@media(max-width:768px) {
+
+        .service-history-table tbody {
+            max-height: 450px;
+        }
+    }
+
+</style>
+
